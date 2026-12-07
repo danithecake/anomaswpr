@@ -17,6 +17,34 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 })
 
+const publicApiConfig = compat
+  .extends('@feature-sliced/eslint-config/rules/public-api')
+  .map((config) => {
+    const ruleName = 'import/no-internal-modules'
+    const rule = config.rules?.[ruleName]
+
+    if (!rule) {
+      return config
+    }
+
+    const [severity, options] = rule
+
+    return {
+      ...config,
+      rules: {
+        ...config.rules,
+        [ruleName]: [
+          severity,
+          {
+            ...options,
+            // This is a public React entry point, not an internal module.
+            allow: [...options.allow, 'react-dom/client'],
+          },
+        ],
+      },
+    }
+  })
+
 export default tseslint.config(
   { ignores: ['dist'] },
   {
@@ -46,6 +74,6 @@ export default tseslint.config(
     },
   },
   ...compat.extends('@feature-sliced/eslint-config/rules/import-order'),
-  ...compat.extends('@feature-sliced/eslint-config/rules/public-api'),
+  ...publicApiConfig,
   ...compat.extends('@feature-sliced/eslint-config/rules/layers-slices')
 )

@@ -195,7 +195,7 @@ sample({
     unit,
     reversed,
   }),
-  target: [stopScrollFx, scrollFx],
+  target: scrollFx,
 })
 
 sample({

@@ -1,17 +1,17 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@config '../../tailwind.config.js';
 
 :root {
-  --bg-primary: theme('colors.stone.50');
-  --text-primary: theme('colors.stone.800');
-  --border-color-primary: theme('borderColor.DEFAULT')
+  --bg-primary: var(--color-stone-50);
+  --text-primary: var(--color-stone-800);
+  --border-color-primary: currentColor;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   min-height: 100vh;
-  font-family: "IBM Plex Sans", serif;
+  font-family: 'IBM Plex Sans', serif;
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
@@ -29,17 +29,23 @@ html, body {
 }
 
 .animate-isometric-float {
-  background-color: theme('colors.stone.100');
+  background-color: var(--color-stone-100);
   animation: 1.5s isometric-float ease-in-out infinite alternate-reverse both;
 }
 
 @keyframes isometric-float {
   0% {
-    background-color: theme('colors.stone.100');
-    transform: translate(var(--isometric-float-min), var(--isometric-float-min));
+    background-color: var(--color-stone-100);
+    transform: translate(
+      var(--isometric-float-min),
+      var(--isometric-float-min)
+    );
   }
   100% {
     background-color: var(--bg-primary);
-    transform: translate(var(--isometric-float-max), var(--isometric-float-max));
+    transform: translate(
+      var(--isometric-float-max),
+      var(--isometric-float-max)
+    );
   }
 }
