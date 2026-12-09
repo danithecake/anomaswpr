@@ -1,17 +1,10 @@
 import { createEffect, createStore } from 'effector'
-import { GRID_SIZE } from '../constants'
-import { generateGrid } from '../helpers'
-import { GridCell, GridMatrix, GridGenerationOptions } from '../types'
+import { GRID_DEFAULT_DIFFICULTY, GRID_PRESETS } from '../constants'
+import { createEmptyGrid, generateGrid } from '../helpers'
+import { GridConfig, GridMatrix, GridGenerationOptions } from '../types'
 
-export const initFx = createEffect<void, GridMatrix, Error>(() =>
-  Array.from({ length: GRID_SIZE.rows }, (_, row) =>
-    Array.from({ length: GRID_SIZE.cols }, (_, col): GridCell => ({
-      id: `${row}:${col}`,
-      position: { col, row },
-      anomaly: false,
-      adjacentAnomalies: 0,
-    }))
-  )
+export const initFx = createEffect<GridConfig, GridMatrix, Error>(
+  ({ rows, cols }) => createEmptyGrid({ rows, cols })
 )
 
 export const generateGridFx = createEffect<
@@ -20,6 +13,26 @@ export const generateGridFx = createEffect<
   Error
 >((options) => generateGrid(options))
 
+export const $gridConfig = createStore<GridConfig>(
+  GRID_PRESETS[GRID_DEFAULT_DIFFICULTY]
+)
+  .on(initFx, (_, config) => config)
+  .on(generateGridFx, (current, options) => {
+    if (
+      current.rows === options.rows &&
+      current.cols === options.cols &&
+      current.anomalies === options.anomalies
+    ) {
+      return current
+    }
+
+    return {
+      rows: options.rows,
+      cols: options.cols,
+      anomalies: options.anomalies,
+    }
+  })
+
 export const $grid = createStore<GridMatrix>([])
-  .on(initFx.doneData, (_, payload) => payload)
+  .on(initFx, (_, config) => createEmptyGrid(config))
   .on(generateGridFx.doneData, (_, payload) => payload)

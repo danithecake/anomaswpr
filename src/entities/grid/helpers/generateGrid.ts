@@ -1,4 +1,5 @@
 import type { GridMatrix, GridGenerationOptions } from '../types'
+import { createEmptyGrid } from './createEmptyGrid'
 
 const assertInteger = (value: number, name: string): void => {
   if (!Number.isInteger(value)) {
@@ -127,13 +128,12 @@ export const generateGrid = ({
 
   const anomalyIndices = new Set(shuffled.slice(0, anomalies))
 
-  const grid: GridMatrix = Array.from({ length: rows }, (_, row) =>
-    Array.from({ length: cols }, (_, col) => ({
-      id: `${row}:${col}`,
-      position: { col, row },
-      anomaly: anomalyIndices.has(row * cols + col),
-      adjacentAnomalies: 0,
-    }))
+  const grid = createEmptyGrid({ rows, cols })
+
+  grid.forEach((cells, row) =>
+    cells.forEach((cell, col) => {
+      cell.anomaly = anomalyIndices.has(row * cols + col)
+    })
   )
 
   for (let row = 0; row < rows; row += 1) {

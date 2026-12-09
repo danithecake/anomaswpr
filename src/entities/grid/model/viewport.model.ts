@@ -1,12 +1,25 @@
 import { Event, createEffect, createEvent, createStore, sample } from 'effector'
-import { CELL_SIZE, CELL_BOX, GRID_SIZE, GRID_BOX } from '../constants'
+import {
+  CELL_SIZE,
+  CELL_BOX,
+  GRID_BOX,
+  GRID_DEFAULT_DIFFICULTY,
+  GRID_PRESETS,
+} from '../constants'
 import { generateViewportScrollers } from '../helpers'
 import { Scroll, Viewport } from '../types'
+import { $gridConfig } from './grid.model'
+
+type ViewportCalcParams = {
+  bounds: DOMRect
+  rows: number
+  cols: number
+}
 
 export const attachViewportContainerEvent = createEvent<Viewport['container']>()
 
-export const calcViewportFx = createEffect<DOMRect, Viewport, Error>(
-  (bounds) => {
+export const calcViewportFx = createEffect<ViewportCalcParams, Viewport, Error>(
+  ({ bounds, rows, cols }) => {
     const gutter = {
       inner: (GRID_BOX.border + GRID_BOX.gap.inner) * 2,
       outter: GRID_BOX.gap.outter * 2,
@@ -37,20 +50,12 @@ export const calcViewportFx = createEffect<DOMRect, Viewport, Error>(
       Math.min(
         CELL_SIZE.max,
         Math.ceil(
-          isLandscapeView
-            ? viewport.width / GRID_SIZE.cols
-            : viewport.height / GRID_SIZE.rows
+          isLandscapeView ? viewport.width / cols : viewport.height / rows
         ) + cell.gutter
       )
     )
-    viewport.cols = Math.min(
-      Math.floor(viewport.width / cell.size),
-      GRID_SIZE.cols
-    )
-    viewport.rows = Math.min(
-      Math.floor(viewport.height / cell.size),
-      GRID_SIZE.rows
-    )
+    viewport.cols = Math.min(Math.floor(viewport.width / cell.size), cols)
+    viewport.rows = Math.min(Math.floor(viewport.height / cell.size), rows)
     viewport.width = viewport.cols * cell.size + gutter.inner
     viewport.height = viewport.rows * cell.size + gutter.inner
     viewport.cell = cell.size
@@ -61,8 +66,8 @@ export const calcViewportFx = createEffect<DOMRect, Viewport, Error>(
 
 export const $viewport = createStore<Viewport>({
   container: null,
-  cols: GRID_SIZE.cols,
-  rows: GRID_SIZE.rows,
+  cols: GRID_PRESETS[GRID_DEFAULT_DIFFICULTY].cols,
+  rows: GRID_PRESETS[GRID_DEFAULT_DIFFICULTY].rows,
   width: 0,
   height: 0,
   cell: 0,
@@ -134,24 +139,29 @@ export const $scroll = createStore<Scroll>({
     row: 0,
   },
   limit: {
-    col: GRID_SIZE.cols,
-    row: GRID_SIZE.rows,
+    col: 0,
+    row: 0,
   },
-})
-  .on($viewport.updates, (_, payload) => ({
+}).on(scrollFx.doneData, (source, payload) => ({
+  limit: source.limit,
+  position: payload,
+}))
+
+sample({
+  source: { viewport: $viewport, config: $gridConfig },
+  clock: $viewport.updates,
+  fn: ({ viewport, config }) => ({
     position: {
       col: 0,
       row: 0,
     },
     limit: {
-      col: GRID_SIZE.cols - payload.cols,
-      row: GRID_SIZE.rows - payload.rows,
+      col: Math.max(0, config.cols - viewport.cols),
+      row: Math.max(0, config.rows - viewport.rows),
     },
-  }))
-  .on(scrollFx.doneData, (source, payload) => ({
-    limit: source.limit,
-    position: payload,
-  }))
+  }),
+  target: $scroll,
+})
 
 export const scrollApi = {
   left: createEvent(),

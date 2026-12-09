@@ -5,6 +5,7 @@
   --bg-primary: var(--color-stone-50);
   --text-primary: var(--color-stone-800);
   --border-color-primary: currentColor;
+  --color-accent: theme('colors.rose.600');
 }
 
 html,
@@ -26,6 +27,14 @@ body {
 
 .text-primary {
   color: var(--text-primary);
+}
+
+.text-accent {
+  color: var(--color-accent);
+}
+
+.bg-accent {
+  background-color: var(--color-accent);
 }
 
 .animate-isometric-float {

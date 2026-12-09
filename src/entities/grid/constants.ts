@@ -13,11 +13,13 @@ export const CELL_BOX = {
   border: 1,
 } as const // px
 
-// Legacy size of the current demo screen, not a difficulty preset.
-export const GRID_SIZE = {
-  rows: 15,
-  cols: 30,
-} as const
+export const GRID_DIFFICULTIES = [
+  'beginner',
+  'intermediate',
+  'expert',
+] as const satisfies readonly GridDifficulty[]
+
+export const GRID_DEFAULT_DIFFICULTY: GridDifficulty = 'beginner'
 
 export const GRID_PRESETS = {
   beginner: { rows: 9, cols: 9, anomalies: 10 },

@@ -2,12 +2,19 @@ import clsx from 'clsx'
 import { useUnit } from 'effector-react'
 import { CSSProperties, useCallback, useEffect } from 'react'
 import { useWindowResize } from '@shared'
-import { CELL_BOX, GRID_BOX } from '../constants'
+import { CELL_BOX, GRID_BOX, GRID_PRESETS } from '../constants'
 import { useViewportContainer } from '../hooks'
 import { $grid, $viewport, calcViewportFx, initGridFx } from '../model'
+import type { GridDifficulty, Position } from '../types'
 import { Cell } from './Cell'
 
-export const Grid: FC = () => {
+type GridProps = {
+  difficulty: GridDifficulty
+  onCellClick: (position: Position) => void
+}
+
+export const Grid: FC<GridProps> = ({ difficulty, onCellClick }) => {
+  const preset = GRID_PRESETS[difficulty]
   const grid = useUnit($grid)
   const viewport = useUnit($viewport)
   const container = useViewportContainer()
@@ -15,16 +22,20 @@ export const Grid: FC = () => {
   const initGrid = useUnit(initGridFx)
 
   const handleWindowResize = useCallback(() => {
-    void calcViewport(document.body.getBoundingClientRect())
-  }, [calcViewport])
+    void calcViewport({
+      bounds: document.body.getBoundingClientRect(),
+      rows: preset.rows,
+      cols: preset.cols,
+    })
+  }, [calcViewport, preset.rows, preset.cols])
 
+  useEffect(() => {
+    void initGrid(preset)
+  }, [initGrid, preset])
   useWindowResize(handleWindowResize)
   useEffect(() => {
     handleWindowResize()
   }, [handleWindowResize])
-  useEffect(() => {
-    void initGrid()
-  }, [initGrid])
   useEffect(() => {
     container.current?.scrollTo(0, 0)
   }, [container, viewport])
@@ -73,7 +84,11 @@ export const Grid: FC = () => {
           {grid.map((cells, row) => (
             <div key={`row-${row}`} className="flex min-h-min">
               {cells.map((cell) => (
-                <Cell key={`cell-${cell.id}`} cell={cell} />
+                <Cell
+                  key={`cell-${cell.id}`}
+                  cell={cell}
+                  onClick={onCellClick}
+                />
               ))}
               <div className="size-[var(--cell-size)] shrink-0" />
             </div>
