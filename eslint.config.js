@@ -38,7 +38,11 @@ const publicApiConfig = compat
           {
             ...options,
             // This is a public React entry point, not an internal module.
-            allow: [...options.allow, 'react-dom/client'],
+            allow: [
+              ...options.allow,
+              'react-dom/client',
+              '@testing-library/jest-dom/vitest',
+            ],
           },
         ],
       },
