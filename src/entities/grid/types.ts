@@ -20,6 +20,23 @@ export type TViewport = {
 export type TCell = {
   id: string
   position: TPosition
+  anomaly: boolean
+  adjacentAnomalies: number // int
 }
 
 export type TGrid = TCell[][]
+
+export type TGridDifficulty = 'beginner' | 'intermediate' | 'expert'
+
+export type TGridConfig = {
+  rows: number // int
+  cols: number // int
+  anomalies: number // int
+}
+
+export type TRandomSource = () => number
+
+export type TGridGenerationOptions = TGridConfig & {
+  firstClick: TPosition
+  random?: TRandomSource
+}
