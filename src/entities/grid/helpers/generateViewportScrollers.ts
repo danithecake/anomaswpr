@@ -1,16 +1,16 @@
 import { DeferredPromise } from '@shared'
 import { GRID_SCROLL_INCREMENT } from '../constants'
-import { TViewport } from '../types'
+import { Viewport } from '../types'
 
-type TViewportScroller = {
+type ViewportScroller = {
   scroll: (options: ScrollToOptions) => Promise<void>
   increment: number
 }
 
 export async function* generateViewportScrollers(
-  container: NonNullable<TViewport['container']>
+  container: NonNullable<Viewport['container']>
 ) {
-  const scroll: TViewportScroller['scroll'] = (options) => {
+  const scroll: ViewportScroller['scroll'] = (options) => {
     const deferred = new DeferredPromise<void>()
     const position = {
       left: container.scrollLeft,
@@ -47,13 +47,13 @@ export async function* generateViewportScrollers(
   yield {
     scroll,
     increment: GRID_SCROLL_INCREMENT.base,
-  } as TViewportScroller
+  } as ViewportScroller
 
   while (true) {
     yield {
       scroll,
       increment: GRID_SCROLL_INCREMENT.medium,
-    } as TViewportScroller
+    } as ViewportScroller
     await Promise.resolve()
   }
 }

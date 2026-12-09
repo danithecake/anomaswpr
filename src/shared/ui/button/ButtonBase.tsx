@@ -1,9 +1,9 @@
 import clsx from 'clsx'
 import { MouseEventHandler, useCallback, useState } from 'react'
 import { isFunction } from '../../guards'
-import { TButtonBaseProps } from './types'
+import { ButtonBaseProps } from './types'
 
-export const ButtonBase: FC<TButtonBaseProps> = ({
+export const ButtonBase: FC<ButtonBaseProps> = ({
   label,
   icon,
   className,

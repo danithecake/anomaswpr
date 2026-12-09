@@ -1,4 +1,4 @@
-import type { TGrid, TGridGenerationOptions } from '../types'
+import type { GridMatrix, GridGenerationOptions } from '../types'
 
 const assertInteger = (value: number, name: string): void => {
   if (!Number.isInteger(value)) {
@@ -37,7 +37,7 @@ const assertInRange = (
   }
 }
 
-const countAdjacentAnomalies = (grid: TGrid, row: number, col: number) => {
+const countAdjacentAnomalies = (grid: GridMatrix, row: number, col: number) => {
   let count = 0
 
   for (
@@ -69,7 +69,7 @@ export const generateGrid = ({
   anomalies,
   firstClick,
   random = Math.random,
-}: TGridGenerationOptions): TGrid => {
+}: GridGenerationOptions): GridMatrix => {
   assertPositive(rows, 'rows')
   assertPositive(cols, 'cols')
   assertNonNegative(anomalies, 'anomalies')
@@ -127,7 +127,7 @@ export const generateGrid = ({
 
   const anomalyIndices = new Set(shuffled.slice(0, anomalies))
 
-  const grid: TGrid = Array.from({ length: rows }, (_, row) =>
+  const grid: GridMatrix = Array.from({ length: rows }, (_, row) =>
     Array.from({ length: cols }, (_, col) => ({
       id: `${row}:${col}`,
       position: { col, row },

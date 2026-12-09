@@ -1,7 +1,7 @@
 import { JSX, MouseEventHandler } from 'react'
 import { ButtonSize } from './constants'
 
-export type TButtonBaseProps = {
+export type ButtonBaseProps = {
   size?: `${ButtonSize}`
   className?: Partial<{
     container: string

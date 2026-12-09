@@ -2,18 +2,18 @@ import clsx from 'clsx'
 import { useMemo } from 'react'
 import { ButtonBase } from './ButtonBase'
 import { ButtonSize } from './constants'
-import { TButtonBaseProps } from './types'
+import { ButtonBaseProps } from './types'
 
-type TButtonProps = Omit<TButtonBaseProps, 'className'> & {
+type ButtonProps = Omit<ButtonBaseProps, 'className'> & {
   vertical?: boolean
 }
 
-export const Button: FC<TButtonProps> = ({
+export const Button: FC<ButtonProps> = ({
   size = ButtonSize.Medium,
   vertical = false,
   ...props
 }) => {
-  const className = useMemo<TButtonBaseProps['className']>(
+  const className = useMemo<ButtonBaseProps['className']>(
     () => ({
       container: clsx(
         size === ButtonSize.Medium &&
@@ -30,5 +30,5 @@ export const Button: FC<TButtonProps> = ({
     }),
     [size, vertical]
   )
-  return <ButtonBase {...(props as TButtonBaseProps)} className={className} />
+  return <ButtonBase {...(props as ButtonBaseProps)} className={className} />
 }

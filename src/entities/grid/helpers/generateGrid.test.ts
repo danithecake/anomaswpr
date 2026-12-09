@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { GRID_PRESETS } from '../constants'
-import type { TGrid, TPosition } from '../types'
+import type { GridMatrix, Position } from '../types'
 import { generateGrid } from './generateGrid'
 
 const createSeededRandom = (seed: number) => {
@@ -17,7 +17,11 @@ const createSeededRandom = (seed: number) => {
   }
 }
 
-const recountAdjacentAnomalies = (grid: TGrid, row: number, col: number) => {
+const recountAdjacentAnomalies = (
+  grid: GridMatrix,
+  row: number,
+  col: number
+) => {
   let count = 0
 
   for (let neighborRow = row - 1; neighborRow <= row + 1; neighborRow += 1) {
@@ -39,11 +43,11 @@ const recountAdjacentAnomalies = (grid: TGrid, row: number, col: number) => {
   return count
 }
 
-const countAnomalies = (grid: TGrid) =>
+const countAnomalies = (grid: GridMatrix) =>
   grid.flat().filter((cell) => cell.anomaly).length
 
 const forEachProtected = (
-  firstClick: TPosition,
+  firstClick: Position,
   rows: number,
   cols: number,
   visit: (row: number, col: number) => void

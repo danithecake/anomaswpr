@@ -1,4 +1,4 @@
-import type { TGridConfig, TGridDifficulty } from './types'
+import type { GridConfig, GridDifficulty } from './types'
 
 export const CELL_SIZE = {
   min: 24,
@@ -23,7 +23,7 @@ export const GRID_PRESETS = {
   beginner: { rows: 9, cols: 9, anomalies: 10 },
   intermediate: { rows: 16, cols: 16, anomalies: 40 },
   expert: { rows: 16, cols: 30, anomalies: 99 },
-} as const satisfies Record<TGridDifficulty, TGridConfig>
+} as const satisfies Record<GridDifficulty, GridConfig>
 
 export const GRID_BOX = {
   gap: {

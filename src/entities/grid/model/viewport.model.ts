@@ -1,12 +1,11 @@
 import { Event, createEffect, createEvent, createStore, sample } from 'effector'
 import { CELL_SIZE, CELL_BOX, GRID_SIZE, GRID_BOX } from '../constants'
 import { generateViewportScrollers } from '../helpers'
-import { TScroll, TViewport } from '../types'
+import { Scroll, Viewport } from '../types'
 
-export const attachViewportContainerEvent =
-  createEvent<TViewport['container']>()
+export const attachViewportContainerEvent = createEvent<Viewport['container']>()
 
-export const calcViewportFx = createEffect<DOMRect, TViewport, Error>(
+export const calcViewportFx = createEffect<DOMRect, Viewport, Error>(
   (bounds) => {
     const gutter = {
       inner: (GRID_BOX.border + GRID_BOX.gap.inner) * 2,
@@ -23,7 +22,7 @@ export const calcViewportFx = createEffect<DOMRect, TViewport, Error>(
       container: null,
       width: bounds.width - gutter.full,
       height: bounds.height - gutter.full,
-    } as TViewport
+    } as Viewport
 
     const isLandscapeView = viewport.width > viewport.height
     const cell = {
@@ -60,7 +59,7 @@ export const calcViewportFx = createEffect<DOMRect, TViewport, Error>(
   }
 )
 
-export const $viewport = createStore<TViewport>({
+export const $viewport = createStore<Viewport>({
   container: null,
   cols: GRID_SIZE.cols,
   rows: GRID_SIZE.rows,
@@ -77,17 +76,17 @@ export const $viewport = createStore<TViewport>({
     container: payload,
   }))
 
-type TScrollFxPayload = {
+type ScrollFxPayload = {
   aborter: AbortController
-  container: NonNullable<TViewport['container']>
-  cell: TViewport['cell']
-  position: TScroll['position']
-  limit: TScroll['limit']
-  unit: keyof TScroll['position']
+  container: NonNullable<Viewport['container']>
+  cell: Viewport['cell']
+  position: Scroll['position']
+  limit: Scroll['limit']
+  unit: keyof Scroll['position']
   reversed?: boolean
 }
 
-const scrollFx = createEffect<TScrollFxPayload, TScroll['position'], void>(
+const scrollFx = createEffect<ScrollFxPayload, Scroll['position'], void>(
   async ({
     aborter,
     container,
@@ -129,7 +128,7 @@ const stopScrollFx = createEffect<AbortController, void, Error>((aborter) =>
   aborter.abort()
 )
 
-export const $scroll = createStore<TScroll>({
+export const $scroll = createStore<Scroll>({
   position: {
     col: 0,
     row: 0,
@@ -184,11 +183,11 @@ sample({
       unit: 'row',
       reversed: false,
     })),
-  ] as Event<Pick<TScrollFxPayload, 'unit' | 'reversed'>>[],
+  ] as Event<Pick<ScrollFxPayload, 'unit' | 'reversed'>>[],
   filter: ({ viewport }) => !!viewport.container,
   fn: ({ viewport, scroll }, { unit, reversed }) => ({
     aborter: new AbortController(),
-    container: viewport.container as TScrollFxPayload['container'],
+    container: viewport.container as ScrollFxPayload['container'],
     cell: viewport.cell,
     position: scroll.position,
     limit: scroll.limit,

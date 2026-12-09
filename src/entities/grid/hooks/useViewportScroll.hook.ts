@@ -1,8 +1,8 @@
 import { useUnit } from 'effector-react'
 import { $scroll, scrollApi } from '../model'
-import { TScroll } from '../types'
+import { Scroll } from '../types'
 
-export const useViewportScroll: () => TScroll & {
+export const useViewportScroll: () => Scroll & {
   left: () => void
   right: () => void
   top: () => void

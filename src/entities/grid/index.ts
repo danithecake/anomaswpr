@@ -4,10 +4,10 @@ export { generateGrid } from './helpers'
 export { generateGridFx } from './model'
 export { GRID_PRESETS } from './constants'
 export type {
-  TCell,
-  TGrid,
-  TGridConfig,
-  TGridDifficulty,
-  TGridGenerationOptions,
-  TPosition,
+  GridCell,
+  GridMatrix,
+  GridConfig,
+  GridDifficulty,
+  GridGenerationOptions,
+  Position,
 } from './types'
