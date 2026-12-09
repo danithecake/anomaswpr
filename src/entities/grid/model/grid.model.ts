@@ -1,20 +1,25 @@
 import { createEffect, createStore } from 'effector'
 import { GRID_SIZE } from '../constants'
-import { TCell, TGrid } from '../types'
+import { generateGrid } from '../helpers'
+import { TCell, TGrid, TGridGenerationOptions } from '../types'
 
-export const initFx = createEffect<void, TGrid, Error>(() => (
-  [...(new Array(GRID_SIZE.rows) as undefined[])].map((_, row) => (
-    [...(new Array(GRID_SIZE.cols)) as undefined[]].map((_, col) => {
-      const cell = {
-        position: { col, row },
-      } as TCell
+export const initFx = createEffect<void, TGrid, Error>(() =>
+  Array.from({ length: GRID_SIZE.rows }, (_, row) =>
+    Array.from({ length: GRID_SIZE.cols }, (_, col): TCell => ({
+      id: `${row}:${col}`,
+      position: { col, row },
+      anomaly: false,
+      adjacentAnomalies: 0,
+    }))
+  )
+)
 
-      cell.id = `${row}:${col}`
-
-      return cell
-    })
-  ))
-))
+export const generateGridFx = createEffect<
+  TGridGenerationOptions,
+  TGrid,
+  Error
+>((options) => generateGrid(options))
 
 export const $grid = createStore<TGrid>([])
   .on(initFx.doneData, (_, payload) => payload)
+  .on(generateGridFx.doneData, (_, payload) => payload)

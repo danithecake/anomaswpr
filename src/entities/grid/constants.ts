@@ -1,3 +1,5 @@
+import type { TGridConfig, TGridDifficulty } from './types'
+
 export const CELL_SIZE = {
   min: 24,
   max: 32,
@@ -11,10 +13,17 @@ export const CELL_BOX = {
   border: 1,
 } as const // px
 
+// Legacy size of the current demo screen, not a difficulty preset.
 export const GRID_SIZE = {
   rows: 15,
   cols: 30,
 } as const
+
+export const GRID_PRESETS = {
+  beginner: { rows: 9, cols: 9, anomalies: 10 },
+  intermediate: { rows: 16, cols: 16, anomalies: 40 },
+  expert: { rows: 16, cols: 30, anomalies: 99 },
+} as const satisfies Record<TGridDifficulty, TGridConfig>
 
 export const GRID_BOX = {
   gap: {

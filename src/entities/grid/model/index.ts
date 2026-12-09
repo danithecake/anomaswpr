@@ -5,4 +5,4 @@ export {
   attachViewportContainerEvent,
   calcViewportFx,
 } from './viewport.model'
-export { $grid, initFx as initGridFx } from './grid.model'
+export { $grid, initFx as initGridFx, generateGridFx } from './grid.model'
