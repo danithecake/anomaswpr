@@ -1,9 +1,11 @@
-import { PlayArea } from '@widgets'
+import { GamePage, MainPage } from '@pages'
+import { AppRoute, Route, Switch } from '@shared'
 
 const App: FC = () => (
-  <div className="mx-auto max-w-max">
-    <PlayArea />
-  </div>
+  <Switch>
+    <Route path={AppRoute.Game} component={GamePage} />
+    <Route path={AppRoute.Main} component={MainPage} />
+  </Switch>
 )
 
 export default App
