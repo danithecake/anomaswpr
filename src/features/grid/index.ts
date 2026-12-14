@@ -1,1 +1,2 @@
-export { GridScroller } from './ui'
+export { GridScroller, GridPanZoomControls } from './ui'
+export { getGridNavigationMode } from './lib'

@@ -3,6 +3,42 @@ export type Position = {
   row: number
 } // int
 
+export type Point = {
+  x: number
+  y: number
+} // px
+
+export type Size = {
+  width: number
+  height: number
+} // px
+
+export type Camera = {
+  scale: number
+  offset: Point
+}
+
+export type PanZoomConfig = {
+  rows: number // int
+  cols: number // int
+}
+
+export type PanZoomLimits = {
+  minScale: number
+  maxScale: number
+  initialScale: number
+}
+
+export type PanZoomCellSizeLimits = {
+  minCellSize: number // px visible
+  maxCellSize: number // px visible
+}
+
+export type WheelDeltaLike = {
+  deltaY: number
+  deltaMode: number
+}
+
 export type Scroll = {
   position: Position
   limit: Position
@@ -27,6 +63,10 @@ export type GridCell = {
 export type GridMatrix = GridCell[][]
 
 export type GridDifficulty = 'beginner' | 'intermediate' | 'expert'
+
+export type GridNavigationMode = 'scroll' | 'panzoom'
+
+export type GridInteractionMode = 'pan' | 'reveal' | 'flag'
 
 export type GridConfig = {
   rows: number // int
