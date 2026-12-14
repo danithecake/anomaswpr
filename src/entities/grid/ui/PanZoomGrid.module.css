@@ -1,0 +1,23 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.viewportPan {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.viewportPanning {
+  cursor: grabbing;
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}

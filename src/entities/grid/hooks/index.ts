@@ -1,2 +1,5 @@
 export { useViewportContainer } from './useViewportContainer.hook'
 export { useViewportScroll } from './useViewportScroll.hook'
+export { useGridPanZoom } from './useGridPanZoom.hook'
+export type { GridPanZoom } from './useGridPanZoom.hook'
+export { usePanZoomViewport } from './usePanZoomViewport.hook'

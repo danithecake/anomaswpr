@@ -26,8 +26,6 @@ export const GamePage: FC<object> = () => {
   )
 
   return (
-    <div className="mx-auto max-w-max">
-      <PlayArea difficulty={difficulty} onCellClick={handleCellClick} />
-    </div>
+    <PlayArea difficulty={difficulty} onCellClick={handleCellClick} />
   )
 }
