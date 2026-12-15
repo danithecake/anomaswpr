@@ -389,4 +389,35 @@ describe('generateGrid', () => {
     })
     expect(GRID_PRESETS.expert).toEqual({ rows: 16, cols: 30, anomalies: 99 })
   })
+
+  test('spreads anomalies evenly across eligible cells over many seeded runs', () => {
+    const { rows, cols, anomalies } = GRID_PRESETS.beginner
+    const firstClick: Position = { row: 4, col: 4 }
+    const runs = 2000
+    const counts = new Map<string, number>()
+    const expected = (runs * anomalies) / (rows * cols - 9)
+
+    for (let seed = 1; seed <= runs; seed += 1) {
+      const grid = generateGrid({
+        rows,
+        cols,
+        anomalies,
+        firstClick,
+        random: createSeededRandom(seed),
+      })
+
+      grid.flat().forEach((cell) => {
+        if (cell.anomaly) {
+          counts.set(cell.id, (counts.get(cell.id) ?? 0) + 1)
+        }
+      })
+    }
+
+    expect(counts.size).toBe(rows * cols - 9)
+
+    counts.forEach((count, id) => {
+      expect(count, `cell ${id}`).toBeGreaterThan(expected * 0.5)
+      expect(count, `cell ${id}`).toBeLessThan(expected * 1.5)
+    })
+  })
 })

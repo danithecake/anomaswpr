@@ -20,5 +20,10 @@ describe('getGridNavigationMode', () => {
       'scroll'
     )
     expect(getGridNavigationMode('?navigation=unknown')).toBe('scroll')
+    expect(getGridNavigationMode('?navigation=')).toBe('scroll')
+    expect(getGridNavigationMode('navigation=')).toBe('scroll')
+    expect(getGridNavigationMode('?difficulty=expert&navigation=')).toBe(
+      'scroll'
+    )
   })
 })

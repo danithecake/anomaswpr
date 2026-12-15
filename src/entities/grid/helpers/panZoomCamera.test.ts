@@ -104,6 +104,19 @@ describe('getPanZoomLimits', () => {
     expect(limits.minScale).toBeLessThanOrEqual(limits.initialScale)
     expect(limits.initialScale).toBeLessThanOrEqual(limits.maxScale)
   })
+
+  test('swaps cell size bounds when min exceeds max', () => {
+    const limits = getPanZoomLimits({
+      minCellSize: PANZOOM_CELL_VISIBLE_MAX,
+      maxCellSize: PANZOOM_CELL_VISIBLE_MIN,
+    })
+
+    expect(limits).toEqual({
+      minScale: 0.6,
+      maxScale: 1.6,
+      initialScale: 1,
+    })
+  })
 })
 
 describe('createInitialPanZoomCamera', () => {
@@ -172,6 +185,18 @@ describe('clampPanZoomCamera', () => {
     expect(next).not.toBe(previous)
     expect(next.offset).not.toBe(previous.offset)
     expect(previous.offset).toEqual({ x: -100, y: -100 })
+  })
+
+  test('falls back to a zero offset and clamped scale for a non-positive viewport', () => {
+    const camera = clampPanZoomCamera(
+      { scale: 99, offset: { x: 40, y: 40 } },
+      { width: 0, height: 300 },
+      scene,
+      limits
+    )
+
+    expect(camera.offset).toEqual({ x: 0, y: 0 })
+    expect(camera.scale).toBe(limits.maxScale)
   })
 })
 
