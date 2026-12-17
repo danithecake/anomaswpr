@@ -4,15 +4,9 @@ import { ButtonBase } from './ButtonBase'
 import { ButtonSize } from './constants'
 import { ButtonBaseProps } from './types'
 
-type ButtonProps = Omit<ButtonBaseProps, 'className'> & {
-  vertical?: boolean
-}
+type ButtonProps = Omit<ButtonBaseProps, 'className'>
 
-export const Button: FC<ButtonProps> = ({
-  size = ButtonSize.Medium,
-  vertical = false,
-  ...props
-}) => {
+export const Button: FC<ButtonProps> = ({ size = ButtonSize.Medium, ...props }) => {
   const className = useMemo<ButtonBaseProps['className']>(
     () => ({
       container: clsx(
@@ -22,13 +16,13 @@ export const Button: FC<ButtonProps> = ({
       content: clsx(
         size === ButtonSize.Medium &&
           clsx(
-            vertical ? 'min-h-24 w-10' : 'h-10 min-w-24',
+            'h-10 min-w-24',
             'group-hover/button:translate-y-[1px] group-hover/button:translate-x-[1px]',
             'group-[.active]/button:translate-y-[3px] group-[.active]/button:translate-x-[3px]'
           )
       ),
     }),
-    [size, vertical]
+    [size]
   )
   return <ButtonBase {...(props as ButtonBaseProps)} className={className} />
 }

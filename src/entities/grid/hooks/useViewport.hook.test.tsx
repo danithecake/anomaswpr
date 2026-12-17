@@ -10,7 +10,7 @@ import {
   gridInteractionModeSelected,
 } from '../model'
 import type { PanZoomConfig } from '../types'
-import { usePanZoomViewport } from './usePanZoomViewport.hook'
+import { useViewport } from './useViewport.hook'
 
 type ResizeObserverCallbackRef = {
   callback: ResizeObserverCallback | null
@@ -43,7 +43,7 @@ const buildRect = (width: number, height: number): DOMRect => ({
   toJSON: () => ({}),
 })
 
-describe('usePanZoomViewport', () => {
+describe('useViewport', () => {
   let observerRef: ResizeObserverCallbackRef
   let rafCallbacks: Map<number, FrameRequestCallback>
   let nextRafId: number
@@ -132,7 +132,7 @@ describe('usePanZoomViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result, unmount } = renderHook(
-      () => usePanZoomViewport(config),
+      () => useViewport(config),
       { wrapper: Wrapper }
     )
     const element = createElement(viewport.width, viewport.height)
@@ -207,7 +207,7 @@ describe('usePanZoomViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result } = renderHook(
-      () => usePanZoomViewport(GRID_PRESETS.expert),
+      () => useViewport(GRID_PRESETS.expert),
       { wrapper: Wrapper }
     )
 
@@ -275,6 +275,7 @@ describe('usePanZoomViewport', () => {
   test('leaves ctrl and meta wheel untouched in reveal but handles it in pan', async () => {
     const { scope, element } = setup()
     const initialScale = scope.getState($panZoomState).camera.scale
+    await selectMode(scope, 'reveal')
 
     let revealEvent: WheelEvent
     act(() => {
@@ -418,10 +419,11 @@ describe('usePanZoomViewport', () => {
     expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(0.6, 10)
   })
 
-  test('does not pan on pointer drag in reveal or flag modes', () => {
+  test('does not pan on pointer drag in reveal or flag modes', async () => {
     const { scope, element } = setup()
     const initialCamera = scope.getState($panZoomState).camera
 
+    await selectMode(scope, 'reveal')
     act(() => {
       dispatchPointer(element, 'pointerdown', {
         pointerId: 1,
@@ -435,6 +437,29 @@ describe('usePanZoomViewport', () => {
       })
       dispatchPointer(element, 'pointerup', {
         pointerId: 1,
+        clientX: 180,
+        clientY: 150,
+      })
+      flushFrames()
+    })
+
+    expect(requestAnimationFrameMock).not.toHaveBeenCalled()
+    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
+
+    await selectMode(scope, 'flag')
+    act(() => {
+      dispatchPointer(element, 'pointerdown', {
+        pointerId: 2,
+        clientX: 100,
+        clientY: 100,
+      })
+      dispatchPointer(element, 'pointermove', {
+        pointerId: 2,
+        clientX: 180,
+        clientY: 150,
+      })
+      dispatchPointer(element, 'pointerup', {
+        pointerId: 2,
         clientX: 180,
         clientY: 150,
       })

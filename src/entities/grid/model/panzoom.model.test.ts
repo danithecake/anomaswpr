@@ -86,7 +86,37 @@ describe('panzoom model viewport initialization', () => {
     expect(state.limits).toEqual(limits)
     expect(state.camera).toEqual(expectedCamera)
     expect(state.camera.offset).toEqual({ x: 0, y: 0 })
-    expect(state.mode).toBe('reveal')
+    expect(state.mode).toBe('pan')
+  })
+
+  test('starts in pan mode for any initial scale', async () => {
+    const cases = [
+      { cellSizeLimits: defaultCellLimits, expectedScale: 1 },
+      {
+        cellSizeLimits: { minCellSize: 64, maxCellSize: 64 },
+        expectedScale: 1.6,
+      },
+      {
+        cellSizeLimits: { minCellSize: 16, maxCellSize: 24 },
+        expectedScale: 0.6,
+      },
+    ]
+
+    for (const { cellSizeLimits, expectedScale } of cases) {
+      const scope = fork()
+
+      await initialize(
+        scope,
+        expert,
+        { width: 400, height: 300 },
+        cellSizeLimits
+      )
+
+      const state = scope.getState($panZoomState)
+
+      expect(state.camera.scale).toBeCloseTo(expectedScale, 10)
+      expect(state.mode).toBe('pan')
+    }
   })
 
   test('starts with fixed 40px visible cells even on a large viewport', async () => {
@@ -97,7 +127,7 @@ describe('panzoom model viewport initialization', () => {
     const state = scope.getState($panZoomState)
 
     expect(state.camera.scale).toBe(1)
-    expect(state.camera.offset).toEqual({ x: 0, y: 0 })
+    expect(state.camera.offset).toEqual({ x: 708, y: 288 })
   })
 
   test('allows 24px to 40px cells when cell limits report the lg breakpoint', async () => {
@@ -164,7 +194,7 @@ describe('panzoom model viewport initialization', () => {
 
     expect(state.config).toBeNull()
     expect(state.viewport).toEqual({ width: 0, height: 0 })
-    expect(state.mode).toBe('reveal')
+    expect(state.mode).toBe('pan')
     expect(state.camera).toEqual({ scale: 1, offset: { x: 0, y: 0 } })
     expect(state.cellSizeLimits).toEqual(defaultCellLimits)
   })
@@ -248,13 +278,13 @@ describe('panzoom model interaction mode', () => {
     expect(state.mode).toBe('flag')
   })
 
-  test('resets camera, alignment and reveal mode when preset changes', async () => {
+  test('resets camera, alignment and pan mode when preset changes', async () => {
     const scope = fork()
 
     await initialize(scope, expert, { width: 400, height: 300 })
     await allSettled(gridInteractionModeSelected, {
       scope,
-      params: 'pan',
+      params: 'reveal',
     })
     await allSettled(panZoomPanRequested, {
       scope,
@@ -278,7 +308,7 @@ describe('panzoom model interaction mode', () => {
         getPanZoomLimits(defaultCellLimits)
       )
     )
-    expect(state.mode).toBe('reveal')
+    expect(state.mode).toBe('pan')
   })
 })
 
@@ -289,6 +319,10 @@ describe('panzoom model camera operations', () => {
     await initialize(scope, expert)
     const initial = scope.getState($panZoomState).camera
 
+    await allSettled(gridInteractionModeSelected, {
+      scope,
+      params: 'reveal',
+    })
     await allSettled(panZoomPanRequested, {
       scope,
       params: { x: -30, y: -20 },

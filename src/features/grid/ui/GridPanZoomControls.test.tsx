@@ -1,14 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { GridPanZoom } from '@entities'
-import { useGridPanZoom } from '@entities'
+import { useGrid } from '@entities'
 import { GridPanZoomControls } from './GridPanZoomControls'
 
 vi.mock('@entities', () => ({
-  useGridPanZoom: vi.fn(),
+  useGrid: vi.fn(),
 }))
 
-const mockedUseGridPanZoom = vi.mocked(useGridPanZoom)
+const mockedUseGrid = vi.mocked(useGrid)
 
 const createPanZoom = (
   overrides: Partial<GridPanZoom> = {}
@@ -17,7 +17,7 @@ const createPanZoom = (
   scene: { width: 1342, height: 726 },
   limits: { minScale: 0.5, maxScale: 76 / 44, initialScale: 1 },
   camera: { scale: 1, offset: { x: -471, y: -213 } },
-  mode: 'reveal',
+  mode: 'pan',
   isOverview: false,
   canInteractWithCells: true,
   isZoomEnabled: true,
@@ -32,7 +32,7 @@ const createPanZoom = (
 
 describe('GridPanZoomControls', () => {
   beforeEach(() => {
-    mockedUseGridPanZoom.mockReturnValue(createPanZoom())
+    mockedUseGrid.mockReturnValue(createPanZoom())
   })
 
   test('renders zoom buttons and a native radio group in two control rows', () => {
@@ -46,7 +46,7 @@ describe('GridPanZoomControls', () => {
     expect(group.tagName).toBe('FIELDSET')
     expect(group.querySelector('legend')).toHaveTextContent('Interaction mode')
     expect(screen.getAllByRole('radio')).toHaveLength(3)
-    expect(screen.getByRole('radio', { name: 'Reveal' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Pan' })).toBeChecked()
 
     const root = container.firstElementChild
     expect(root).toHaveClass('pointer-events-none')
@@ -58,24 +58,24 @@ describe('GridPanZoomControls', () => {
 
   test('invokes zoom, reset and interaction mode actions', () => {
     const panZoom = createPanZoom()
-    mockedUseGridPanZoom.mockReturnValue(panZoom)
+    mockedUseGrid.mockReturnValue(panZoom)
     render(<GridPanZoomControls />)
 
     fireEvent.click(screen.getByRole('button', { name: '+' }))
     fireEvent.click(screen.getByRole('button', { name: '−' }))
     fireEvent.click(screen.getByRole('button', { name: 'R' }))
     fireEvent.click(screen.getByRole('radio', { name: 'Flag' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'Pan' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Reveal' }))
 
     expect(panZoom.zoomIn).toHaveBeenCalledTimes(1)
     expect(panZoom.zoomOut).toHaveBeenCalledTimes(1)
     expect(panZoom.reset).toHaveBeenCalledTimes(1)
     expect(panZoom.setInteractionMode).toHaveBeenCalledWith('flag')
-    expect(panZoom.setInteractionMode).toHaveBeenCalledWith('pan')
+    expect(panZoom.setInteractionMode).toHaveBeenCalledWith('reveal')
   })
 
   test('hides zoom buttons when scaling is unavailable on xl screens', () => {
-    mockedUseGridPanZoom.mockReturnValue(
+    mockedUseGrid.mockReturnValue(
       createPanZoom({
         isZoomEnabled: false,
         limits: { minScale: 1, maxScale: 1, initialScale: 1 },
@@ -93,7 +93,7 @@ describe('GridPanZoomControls', () => {
   })
 
   test('keeps zoom buttons available with lg 24px to 40px limits', () => {
-    mockedUseGridPanZoom.mockReturnValue(
+    mockedUseGrid.mockReturnValue(
       createPanZoom({
         isZoomEnabled: true,
         limits: { minScale: 0.6, maxScale: 1, initialScale: 1 },
@@ -114,7 +114,7 @@ describe('GridPanZoomControls', () => {
       isZoomEnabled: true,
       camera: { scale: 0.5, offset: { x: 0, y: 0 } },
     })
-    mockedUseGridPanZoom.mockReturnValue(panZoom)
+    mockedUseGrid.mockReturnValue(panZoom)
     render(<GridPanZoomControls />)
 
     const panRadio = screen.getByRole('radio', { name: 'Pan' })

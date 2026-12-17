@@ -40,7 +40,7 @@ const createInitialState = (): PanZoomState => ({
   cellSizeLimits: DEFAULT_CELL_SIZE_LIMITS,
   limits: getPanZoomLimits(DEFAULT_CELL_SIZE_LIMITS),
   camera: { scale: 1, offset: { x: 0, y: 0 } },
-  mode: 'reveal',
+  mode: 'pan',
 })
 
 const isPositiveSize = (size: Size): boolean =>
@@ -95,7 +95,7 @@ const applyViewportUpdate = (
       cellSizeLimits: { ...cellSizeLimits },
       limits,
       camera,
-      mode: camera.scale < 1 ? 'pan' : 'reveal',
+      mode: 'pan',
     }
   }
 

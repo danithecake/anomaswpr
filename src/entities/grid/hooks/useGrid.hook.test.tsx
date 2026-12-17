@@ -10,7 +10,7 @@ import {
   PANZOOM_CELL_VISIBLE_MIN,
 } from '../constants'
 import { $panZoomState, panZoomViewportUpdated } from '../model'
-import { useGridPanZoom } from './useGridPanZoom.hook'
+import { useGrid } from './useGrid.hook'
 
 const createWrapper = (scope: ReturnType<typeof fork>) => {
   const Wrapper = ({ children }: PropsWithChildren) => (
@@ -20,7 +20,7 @@ const createWrapper = (scope: ReturnType<typeof fork>) => {
   return Wrapper
 }
 
-describe('useGridPanZoom', () => {
+describe('useGrid', () => {
   test('applies zoom buttons around the viewport center and enforces overview gating', async () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
@@ -37,9 +37,9 @@ describe('useGridPanZoom', () => {
       },
     })
 
-    const { result } = renderHook(() => useGridPanZoom(), { wrapper })
+    const { result } = renderHook(() => useGrid(), { wrapper })
 
-    expect(result.current.mode).toBe('reveal')
+    expect(result.current.mode).toBe('pan')
     expect(result.current.isOverview).toBe(false)
     expect(result.current.canInteractWithCells).toBe(true)
     expect(result.current.isZoomEnabled).toBe(true)
@@ -92,7 +92,7 @@ describe('useGridPanZoom', () => {
       },
     })
 
-    const { result } = renderHook(() => useGridPanZoom(), { wrapper })
+    const { result } = renderHook(() => useGrid(), { wrapper })
     const initialCamera = result.current.camera
 
     act(() => {
@@ -125,7 +125,7 @@ describe('useGridPanZoom', () => {
       },
     })
 
-    const { result } = renderHook(() => useGridPanZoom(), { wrapper })
+    const { result } = renderHook(() => useGrid(), { wrapper })
 
     expect(result.current.isZoomEnabled).toBe(false)
     expect(result.current.limits).toEqual({

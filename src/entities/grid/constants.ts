@@ -1,10 +1,5 @@
 import type { GridConfig, GridDifficulty } from './types'
 
-export const CELL_SIZE = {
-  min: 24,
-  max: 32,
-} as const // px
-
 export const CELL_BOX = {
   gap: {
     outter: 2,
@@ -35,12 +30,7 @@ export const GRID_BOX = {
   border: 1,
 } as const // px
 
-export const GRID_SCROLL_INCREMENT = {
-  base: 1,
-  medium: 3,
-} as const // int
-
-// ADR-2: panzoom prototype geometry and gesture constants.
+// Panzoom geometry and gesture constants.
 export const PANZOOM_CELL_VISIBLE_BASE = 40 // px
 export const PANZOOM_CELL_VISIBLE_MIN = 24 // px
 export const PANZOOM_CELL_VISIBLE_MAX = 64 // px
