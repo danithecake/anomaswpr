@@ -7,8 +7,7 @@ theme `anomaswpr/default`).
 ## Navigation
 
 Panzoom (pan and zoom with on-screen controls) is the only navigation model
-for the game field. Per-cell scrolling and its scrolling controls are not part
-of the current design. The interaction mode starts in "Pan", so clicking a cell
+for the game field. The interaction mode starts in "Pan", so clicking a cell
 does not perform an action until the player explicitly selects "Reveal" or
 "Flag".
 
