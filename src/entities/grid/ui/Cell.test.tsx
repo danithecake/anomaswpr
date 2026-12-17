@@ -67,7 +67,7 @@ describe('Cell', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
-  test('renders a flagged cell with the accent flag glyph and hidden content', () => {
+  test('renders a flagged cell with the accent background and no icon or content', () => {
     render(
       <Cell
         cell={{
@@ -80,13 +80,13 @@ describe('Cell', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Cell 1:2, flagged' })
-    const flag = screen.getByText('⚑')
 
     expect(button).toHaveClass(cssModule.flagged)
+    expect(button).toHaveClass('bg-accent')
     expect(button).not.toHaveClass(cssModule.opened)
     expect(button).not.toHaveClass('bg-subtle')
-    expect(flag).toHaveClass('text-accent')
-    expect(flag).toHaveAttribute('aria-hidden', 'true')
+    expect(button).toHaveTextContent(/^$/)
+    expect(screen.queryByText('⚑')).not.toBeInTheDocument()
     expect(button).not.toHaveTextContent('4')
     expect(button).not.toHaveTextContent('✳')
   })

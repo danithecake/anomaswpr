@@ -42,17 +42,13 @@ export const Cell: FC<CellProps> = ({ cell, onClick }) => {
           cssModule.content,
           isOpened && !isOpenedAnomaly && 'bg-subtle',
           isOpenedAnomaly && 'bg-text-primary',
+          isFlagged && 'bg-accent',
           isOpened && cssModule.opened,
           isFlagged && cssModule.flagged
         )}
         onClick={handleClick}
         aria-label={getAriaLabel(cell)}
       >
-        {isFlagged && (
-          <span className="text-accent" aria-hidden="true">
-            ⚑
-          </span>
-        )}
         {isOpenedAnomaly && (
           <span className={cssModule.anomalyGlyph} aria-hidden="true">
             ✳

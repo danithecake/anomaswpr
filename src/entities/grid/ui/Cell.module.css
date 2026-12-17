@@ -27,12 +27,9 @@
     background-color 0.5s;
 }
 
-.content:not(.opened):hover {
-  transform: scale(0.96);
-}
-
 .content:not(.opened):not(.flagged):hover {
   background-color: var(--color-stone-100);
+  transform: scale(0.96);
 }
 
 .opened {
@@ -42,7 +39,9 @@
 }
 
 .flagged {
-  background-color: transparent;
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  transition: none;
 }
 
 .anomalyGlyph {
