@@ -103,7 +103,7 @@ describe('PanZoomGrid', () => {
     expect(scene).toBeInTheDocument()
     expect(scene?.querySelector('.animate-isometric-float')).toBeInTheDocument()
     expect(scene).toHaveStyle({
-      transform: 'translate3d(0px, 0px, 0) scale(1)',
+      transform: 'translate3d(0px, -256px, 0) scale(1)',
     })
     expect(scene).toHaveStyle({ padding: '48px' })
 
