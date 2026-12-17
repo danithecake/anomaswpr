@@ -38,6 +38,10 @@
   transition: none;
 }
 
+.anomalyOpened {
+  border-color: var(--border-color-primary);
+}
+
 .flagged {
   background-color: var(--color-accent);
   transition: none;

@@ -44,6 +44,7 @@ export const Cell: FC<CellProps> = ({ cell, onClick }) => {
           isOpenedAnomaly && 'bg-text-primary',
           isFlagged && 'bg-accent',
           isOpened && cssModule.opened,
+          isOpenedAnomaly && cssModule.anomalyOpened,
           isFlagged && cssModule.flagged
         )}
         onClick={handleClick}

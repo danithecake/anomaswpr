@@ -110,6 +110,7 @@ describe('Cell', () => {
 
     expect(button).toHaveClass('bg-text-primary')
     expect(button).toHaveClass(cssModule.opened)
+    expect(button).toHaveClass(cssModule.anomalyOpened)
     expect(button).not.toHaveClass('bg-subtle')
     expect(button).not.toHaveClass('bg-accent')
     expect(button).not.toHaveClass('anomaly')
