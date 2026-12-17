@@ -6,7 +6,7 @@ import {
   PANZOOM_CELL_OUTER_BASE,
   PANZOOM_SCENE_MARGIN,
 } from '../constants'
-import { useGridPanZoom, usePanZoomViewport } from '../hooks'
+import { useGrid, useViewport } from '../hooks'
 import { $grid, initGridFx } from '../model'
 import type { GridDifficulty, Position } from '../types'
 import cssModule from './Grid.module.css'
@@ -26,8 +26,8 @@ export const Grid: FC<GridProps> = ({
   const preset = GRID_PRESETS[difficulty]
   const grid = useUnit($grid)
   const initGrid = useUnit(initGridFx)
-  const panZoom = useGridPanZoom()
-  const { containerRef, isPanning } = usePanZoomViewport(preset)
+  const panZoom = useGrid()
+  const { containerRef, isPanning } = useViewport(preset)
 
   useEffect(() => {
     void initGrid(preset)

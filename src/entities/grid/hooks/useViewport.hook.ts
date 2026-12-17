@@ -102,7 +102,7 @@ const isPositiveSize = (size: Size): boolean =>
   size.height > 0
 
 // ADR-2: single entry point for panzoom viewport observation and gestures.
-export const usePanZoomViewport = (
+export const useViewport = (
   config: PanZoomConfig
 ): {
   containerRef: (node: HTMLDivElement | null) => void

@@ -1,4 +1,4 @@
-export { useGridPanZoom } from './hooks'
+export { useGrid } from './hooks'
 export type { GridPanZoom } from './hooks'
 export { Grid } from './ui'
 export { generateGrid } from './helpers'

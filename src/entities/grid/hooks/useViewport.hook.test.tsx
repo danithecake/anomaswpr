@@ -10,7 +10,7 @@ import {
   gridInteractionModeSelected,
 } from '../model'
 import type { PanZoomConfig } from '../types'
-import { usePanZoomViewport } from './usePanZoomViewport.hook'
+import { useViewport } from './useViewport.hook'
 
 type ResizeObserverCallbackRef = {
   callback: ResizeObserverCallback | null
@@ -43,7 +43,7 @@ const buildRect = (width: number, height: number): DOMRect => ({
   toJSON: () => ({}),
 })
 
-describe('usePanZoomViewport', () => {
+describe('useViewport', () => {
   let observerRef: ResizeObserverCallbackRef
   let rafCallbacks: Map<number, FrameRequestCallback>
   let nextRafId: number
@@ -132,7 +132,7 @@ describe('usePanZoomViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result, unmount } = renderHook(
-      () => usePanZoomViewport(config),
+      () => useViewport(config),
       { wrapper: Wrapper }
     )
     const element = createElement(viewport.width, viewport.height)
@@ -207,7 +207,7 @@ describe('usePanZoomViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result } = renderHook(
-      () => usePanZoomViewport(GRID_PRESETS.expert),
+      () => useViewport(GRID_PRESETS.expert),
       { wrapper: Wrapper }
     )
 

@@ -33,7 +33,7 @@ export type GridPanZoom = {
   setInteractionMode: (mode: GridInteractionMode) => void
 }
 
-export const useGridPanZoom = (): GridPanZoom => {
+export const useGrid = (): GridPanZoom => {
   const state = useUnit($panZoomState)
   const pan = useUnit(panZoomPanRequested)
   const zoomAtRequested = useUnit(panZoomZoomRequested)

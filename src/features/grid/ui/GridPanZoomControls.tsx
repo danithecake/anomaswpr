@@ -1,4 +1,4 @@
-import { useGridPanZoom } from '@entities'
+import { useGrid } from '@entities'
 import type { GridInteractionMode } from '@entities'
 import { Button } from '@shared'
 
@@ -12,7 +12,7 @@ const INTERACTION_MODES: Array<{
 ]
 
 export const GridPanZoomControls: FC = () => {
-  const panZoom = useGridPanZoom()
+  const panZoom = useGrid()
 
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-min w-min max-w-full -translate-x-1/2 flex-col items-center">
