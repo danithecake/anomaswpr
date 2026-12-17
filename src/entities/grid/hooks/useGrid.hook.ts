@@ -2,6 +2,7 @@ import { useUnit } from 'effector-react'
 import { useCallback } from 'react'
 import { PANZOOM_ZOOM_STEP } from '../constants'
 import {
+  $gameStatus,
   $panZoomState,
   gridInteractionModeSelected,
   panZoomPanRequested,
@@ -10,6 +11,7 @@ import {
 } from '../model'
 import type {
   Camera,
+  GameStatus,
   GridInteractionMode,
   PanZoomLimits,
   Point,
@@ -25,6 +27,7 @@ export type GridPanZoom = {
   isOverview: boolean
   canInteractWithCells: boolean
   isZoomEnabled: boolean
+  gameStatus: GameStatus
   pan: (delta: Point) => void
   zoomAt: (scale: number, anchor: Point) => void
   zoomIn: () => void
@@ -35,6 +38,7 @@ export type GridPanZoom = {
 
 export const useGrid = (): GridPanZoom => {
   const state = useUnit($panZoomState)
+  const gameStatus = useUnit($gameStatus)
   const pan = useUnit(panZoomPanRequested)
   const zoomAtRequested = useUnit(panZoomZoomRequested)
   const reset = useUnit(panZoomResetRequested)
@@ -92,6 +96,7 @@ export const useGrid = (): GridPanZoom => {
     isOverview,
     canInteractWithCells: !isOverview,
     isZoomEnabled,
+    gameStatus,
     pan,
     zoomAt,
     zoomIn,

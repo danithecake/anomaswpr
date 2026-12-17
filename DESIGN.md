@@ -150,6 +150,45 @@ CELL_BOX: outer gap 2px, inner gap 1px, border 1px
 Cell hover visual scale uses `motion.cell.hover.scale = 0.96`
 (`hoverSize = visible × 0.96`).
 
+## Состояния интерактивных элементов
+
+Карта цветов для клеток игрового поля и кнопок режимов взаимодействия
+(FR-019 / FR-020, Clarifications Session 2026-12-18). Используются только
+существующие токены `anomaswpr/base`; новые токены и hex-значения не
+вводятся.
+
+### Клетки
+
+| Состояние | Фон / заливка | Граница | Контент | Токены | Примечание |
+| --- | --- | --- | --- | --- | --- |
+| `closed` | прозрачный (`none`) | `color.border.default` | — | `color.fill.transparent`, `color.border.default` | состояние по умолчанию |
+| `closed` hover | `color.bg.subtle` | `color.border.default` | — | `color.bg.subtle` | фон при наведении |
+| `opened` | `color.bg.subtle` | — | число 1–8 — `color.text.primary`; при 0 число не показывается | `color.bg.subtle`, `color.text.primary` | числа 1–8 единым цветом |
+| `flagged` | — | — | глиф ⚑ — `color.rose.600` (Accent) | `color.rose.600` | состояние различается глифом, не только цветом |
+| аномалия (`opened` после поражения) | `color.border.default` (алиас `color.text.primary`, `#292524`) | — | светлый глиф ✳ цвета фона страницы (`color.bg.primary`) | `color.border.default` / `color.text.primary`, `color.bg.primary` | заменяет прежнее правило акцентного цвета аномалии (спека 001, FR-011) |
+
+В коде фон клеток задаётся утилитами `.bg-subtle` (токен
+`color.bg.subtle`) и `.bg-text-primary` (фон `color.text.primary` для
+клетки-аномалии).
+
+### Кнопки режимов взаимодействия
+
+| Состояние режима | Фон | Граница | Дополнительно | Токены |
+| --- | --- | --- | --- | --- |
+| активный | `color.bg.subtle` | `color.border.default` | — | `color.bg.subtle`, `color.border.default` |
+| неактивный | прозрачный | — | — | `color.fill.transparent` |
+| заблокирован после конца игры | как у активного / неактивного | как у активного / неактивного | `opacity 50%`, клики не обрабатываются | без новых токенов |
+
+Режим «Панорама» (Pan) остаётся доступным после окончания партии
+(победы или поражения) и не блокируется.
+
+### Доступность состояний
+
+Состояния не передаются одним только цветом: различаются глифами (⚑, ✳),
+числами открытых клеток, видимой блокировкой кнопок (`disabled`,
+`opacity 50%`) и `aria-label` клетки (например, `Cell <row>:<col>, <state>[, <содержимое>]`).
+Новые токены для этих состояний не добавлялись.
+
 ## Responsive Breakpoints and Cell Scaling
 
 Runtime panzoom profiles are defined through TailwindCSS breakpoints using the

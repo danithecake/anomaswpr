@@ -239,7 +239,7 @@ describe('Grid panzoom rendering and interaction', () => {
 
   test('gates cell callbacks by interaction mode and overview scale', async () => {
     const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
-    const cell = screen.getByRole('button', { name: 'Cell 0:0' })
+    const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
 
     fireEvent.click(cell)
     expect(onCellClick).not.toHaveBeenCalled()
@@ -274,12 +274,42 @@ describe('Grid panzoom rendering and interaction', () => {
     expect(onCellFlag).toHaveBeenCalledTimes(1)
   })
 
+  test('routes reveal clicks to onCellClick and ignores clicks in pan mode', async () => {
+    const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
+    const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
+
+    fireEvent.click(cell)
+    expect(onCellClick).not.toHaveBeenCalled()
+
+    await selectMode(scope, 'reveal')
+    fireEvent.click(cell)
+    expect(onCellClick).toHaveBeenCalledTimes(1)
+    expect(onCellClick).toHaveBeenCalledWith({ row: 0, col: 0 })
+    expect(onCellFlag).not.toHaveBeenCalled()
+  })
+
+  test('routes flag clicks to onCellFlag without calling onCellClick', async () => {
+    const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
+    const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
+
+    await selectMode(scope, 'flag')
+    fireEvent.click(cell)
+    expect(onCellFlag).toHaveBeenCalledTimes(1)
+    expect(onCellFlag).toHaveBeenCalledWith({ row: 0, col: 0 })
+    expect(onCellClick).not.toHaveBeenCalled()
+
+    await selectMode(scope, 'pan')
+    fireEvent.click(cell)
+    expect(onCellFlag).toHaveBeenCalledTimes(1)
+    expect(onCellClick).not.toHaveBeenCalled()
+  })
+
   test('suppresses synthetic click after pointercancel in pan mode', async () => {
     const { container, scope, onCellClick } = await renderGrid('beginner')
     const viewport = container.querySelector(
       `.${cssModule.viewport}`
     ) as HTMLDivElement
-    const cell = screen.getByRole('button', { name: 'Cell 0:0' })
+    const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
 
     await selectMode(scope, 'pan')
 

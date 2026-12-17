@@ -9,6 +9,7 @@ const cell: GridCell = {
   position: { row: 1, col: 2 },
   anomaly: false,
   adjacentAnomalies: 0,
+  state: 'closed',
 }
 
 describe('Cell', () => {
@@ -17,7 +18,7 @@ describe('Cell', () => {
 
     render(<Cell cell={cell} onClick={onClick} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2, closed' }))
 
     expect(onClick).toHaveBeenCalledWith({ row: 1, col: 2 })
   })
@@ -25,22 +26,106 @@ describe('Cell', () => {
   test('does not fail when there is no click handler', () => {
     render(<Cell cell={cell} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2, closed' }))
   })
 
-  test('marks anomaly cells with the accent class', () => {
-    render(<Cell cell={{ ...cell, anomaly: true }} />)
-
-    expect(screen.getByRole('button', { name: 'Cell 1:2' })).toHaveClass(
-      cssModule.anomaly
-    )
-  })
-
-  test('does not mark regular cells with the anomaly class', () => {
+  test('renders a closed cell with no visible content', () => {
     render(<Cell cell={cell} />)
 
-    expect(screen.getByRole('button', { name: 'Cell 1:2' })).not.toHaveClass(
-      cssModule.anomaly
+    const button = screen.getByRole('button', { name: 'Cell 1:2, closed' })
+
+    expect(button).not.toHaveClass('bg-subtle')
+    expect(button).not.toHaveClass('bg-text-primary')
+    expect(button).not.toHaveClass(cssModule.opened)
+    expect(button).not.toHaveClass(cssModule.flagged)
+    expect(button).toHaveTextContent(/^$/)
+  })
+
+  test('renders an opened regular cell with the adjacent anomalies number', () => {
+    render(<Cell cell={{ ...cell, state: 'opened', adjacentAnomalies: 3 }} />)
+
+    const button = screen.getByRole('button', {
+      name: 'Cell 1:2, opened, number 3',
+    })
+    const number = screen.getByText('3')
+
+    expect(button).toHaveClass('bg-subtle')
+    expect(button).toHaveClass(cssModule.opened)
+    expect(number).toHaveClass('text-primary')
+  })
+
+  test('renders an opened empty cell with number 0 hidden', () => {
+    render(<Cell cell={{ ...cell, state: 'opened', adjacentAnomalies: 0 }} />)
+
+    const button = screen.getByRole('button', {
+      name: 'Cell 1:2, opened, number 0',
+    })
+
+    expect(button).toHaveClass('bg-subtle')
+    expect(button).toHaveClass(cssModule.opened)
+    expect(button).toHaveTextContent(/^$/)
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+
+  test('renders a flagged cell with the accent flag glyph and hidden content', () => {
+    render(
+      <Cell
+        cell={{
+          ...cell,
+          state: 'flagged',
+          anomaly: true,
+          adjacentAnomalies: 4,
+        }}
+      />
     )
+
+    const button = screen.getByRole('button', { name: 'Cell 1:2, flagged' })
+    const flag = screen.getByText('⚑')
+
+    expect(button).toHaveClass(cssModule.flagged)
+    expect(button).not.toHaveClass(cssModule.opened)
+    expect(button).not.toHaveClass('bg-subtle')
+    expect(flag).toHaveClass('text-accent')
+    expect(flag).toHaveAttribute('aria-hidden', 'true')
+    expect(button).not.toHaveTextContent('4')
+    expect(button).not.toHaveTextContent('✳')
+  })
+
+  test('renders an anomaly cell opened after loss with a dark background and light glyph', () => {
+    render(
+      <Cell
+        cell={{
+          ...cell,
+          state: 'opened',
+          anomaly: true,
+          adjacentAnomalies: 2,
+        }}
+      />
+    )
+
+    const button = screen.getByRole('button', {
+      name: 'Cell 1:2, opened, anomaly',
+    })
+    const glyph = screen.getByText('✳')
+
+    expect(button).toHaveClass('bg-text-primary')
+    expect(button).toHaveClass(cssModule.opened)
+    expect(button).not.toHaveClass('bg-subtle')
+    expect(button).not.toHaveClass('bg-accent')
+    expect(button).not.toHaveClass('anomaly')
+    expect(cssModule).not.toHaveProperty('anomaly')
+    expect(glyph).toHaveClass(cssModule.anomalyGlyph)
+    expect(glyph).toHaveAttribute('aria-hidden', 'true')
+    expect(button).not.toHaveTextContent('2')
+  })
+
+  test('does not visually mark a closed anomaly cell as an anomaly', () => {
+    render(<Cell cell={{ ...cell, anomaly: true }} />)
+
+    const button = screen.getByRole('button', { name: 'Cell 1:2, closed' })
+
+    expect(button).not.toHaveClass('bg-text-primary')
+    expect(button).not.toHaveClass('bg-accent')
+    expect(button).toHaveTextContent(/^$/)
   })
 })
