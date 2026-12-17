@@ -27,7 +27,7 @@
     background-color 0.5s;
 }
 
-.content:hover {
+.content:not(.opened):hover {
   transform: scale(0.96);
 }
 
@@ -36,7 +36,9 @@
 }
 
 .opened {
+  border-color: var(--bg-subtle);
   cursor: default;
+  transition: none;
 }
 
 .flagged {

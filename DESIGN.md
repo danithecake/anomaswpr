@@ -163,7 +163,7 @@ Cell hover visual scale uses `motion.cell.hover.scale = 0.96`
 | --- | --- | --- | --- | --- | --- |
 | `closed` | прозрачный (`none`) | `color.border.default` | — | `color.fill.transparent`, `color.border.default` | состояние по умолчанию |
 | `closed` hover | `color.bg.subtle` | `color.border.default` | — | `color.bg.subtle` | фон при наведении |
-| `opened` | `color.bg.subtle` | — | число 1–8 — `color.text.primary`; при 0 число не показывается | `color.bg.subtle`, `color.text.primary` | числа 1–8 единым цветом |
+| `opened` | `color.bg.subtle` | `color.bg.subtle` | число 1–8 — `color.text.primary`; при 0 число не показывается | `color.bg.subtle`, `color.text.primary` | числа 1–8 единым цветом; без hover-анимаций |
 | `flagged` | — | — | глиф ⚑ — `color.rose.600` (Accent) | `color.rose.600` | состояние различается глифом, не только цветом |
 | аномалия (`opened` после поражения) | `color.border.default` (алиас `color.text.primary`, `#292524`) | — | светлый глиф ✳ цвета фона страницы (`color.bg.primary`) | `color.border.default` / `color.text.primary`, `color.bg.primary` | заменяет прежнее правило акцентного цвета аномалии (спека 001, FR-011) |
 
