@@ -120,16 +120,22 @@ describe('getPanZoomLimits', () => {
 })
 
 describe('createInitialPanZoomCamera', () => {
-  test('centers an oversized scene in the viewport at initial scale 1', () => {
+  test('aligns an oversized scene to the left top corner at initial scale 1', () => {
     const viewport = { width: 400, height: 300 }
     const scene = getPanZoomSceneSize(GRID_PRESETS.expert)
     const camera = createInitialPanZoomCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
-    expect(camera.offset).toEqual({
-      x: (viewport.width - scene.width) / 2,
-      y: (viewport.height - scene.height) / 2,
-    })
+    expect(camera.offset).toEqual({ x: 0, y: 0 })
+  })
+
+  test('aligns the scene to the left top corner when only width overflows', () => {
+    const viewport = { width: 400, height: 1000 }
+    const scene = { width: 500, height: 100 }
+    const camera = createInitialPanZoomCamera(viewport, scene)
+
+    expect(camera.scale).toBe(1)
+    expect(camera.offset).toEqual({ x: 0, y: 0 })
   })
 
   test('centers a fitting scene in the viewport without fitting scale up', () => {
