@@ -33,12 +33,14 @@
 }
 
 .opened {
+  background-color: var(--bg-subtle);
   border-color: var(--bg-subtle);
   cursor: default;
   transition: none;
 }
 
 .anomalyOpened {
+  background-color: var(--text-primary);
   border-color: var(--border-color-primary);
 }
 
