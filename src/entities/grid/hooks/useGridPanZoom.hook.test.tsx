@@ -39,7 +39,7 @@ describe('useGridPanZoom', () => {
 
     const { result } = renderHook(() => useGridPanZoom(), { wrapper })
 
-    expect(result.current.mode).toBe('reveal')
+    expect(result.current.mode).toBe('pan')
     expect(result.current.isOverview).toBe(false)
     expect(result.current.canInteractWithCells).toBe(true)
     expect(result.current.isZoomEnabled).toBe(true)

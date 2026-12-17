@@ -17,7 +17,7 @@ const createPanZoom = (
   scene: { width: 1342, height: 726 },
   limits: { minScale: 0.5, maxScale: 76 / 44, initialScale: 1 },
   camera: { scale: 1, offset: { x: -471, y: -213 } },
-  mode: 'reveal',
+  mode: 'pan',
   isOverview: false,
   canInteractWithCells: true,
   isZoomEnabled: true,
@@ -46,7 +46,7 @@ describe('GridPanZoomControls', () => {
     expect(group.tagName).toBe('FIELDSET')
     expect(group.querySelector('legend')).toHaveTextContent('Interaction mode')
     expect(screen.getAllByRole('radio')).toHaveLength(3)
-    expect(screen.getByRole('radio', { name: 'Reveal' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Pan' })).toBeChecked()
 
     const root = container.firstElementChild
     expect(root).toHaveClass('pointer-events-none')
@@ -65,13 +65,13 @@ describe('GridPanZoomControls', () => {
     fireEvent.click(screen.getByRole('button', { name: '−' }))
     fireEvent.click(screen.getByRole('button', { name: 'R' }))
     fireEvent.click(screen.getByRole('radio', { name: 'Flag' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'Pan' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Reveal' }))
 
     expect(panZoom.zoomIn).toHaveBeenCalledTimes(1)
     expect(panZoom.zoomOut).toHaveBeenCalledTimes(1)
     expect(panZoom.reset).toHaveBeenCalledTimes(1)
     expect(panZoom.setInteractionMode).toHaveBeenCalledWith('flag')
-    expect(panZoom.setInteractionMode).toHaveBeenCalledWith('pan')
+    expect(panZoom.setInteractionMode).toHaveBeenCalledWith('reveal')
   })
 
   test('hides zoom buttons when scaling is unavailable on xl screens', () => {

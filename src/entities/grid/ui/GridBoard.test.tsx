@@ -33,25 +33,4 @@ describe('GridBoard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2' }))
     expect(onCellClick).toHaveBeenCalledWith({ row: 1, col: 2 })
   })
-
-  test('renders clipping viewport when width and height are provided', () => {
-    const { container } = render(
-      <GridBoard
-        grid={grid}
-        cellSize={32}
-        viewportWidth={200}
-        viewportHeight={150}
-        viewportId="grid-viewport"
-      />
-    )
-
-    const viewport = container.querySelector('#grid-viewport')
-
-    expect(viewport).toBeInTheDocument()
-    expect(viewport).toHaveStyle({
-      '--viewport-width': '200px',
-      '--viewport-height': '150px',
-      '--cell-size': '32px',
-    })
-  })
 })

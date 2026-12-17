@@ -2,20 +2,17 @@ import { useUnit } from 'effector-react'
 import { useEffect } from 'react'
 import { GRID_PRESETS } from '../constants'
 import { initGridFx } from '../model'
-import type { GridDifficulty, GridNavigationMode, Position } from '../types'
+import type { GridDifficulty, Position } from '../types'
 import { PanZoomGrid } from './PanZoomGrid'
-import { ScrollGrid } from './ScrollGrid'
 
 type GridProps = {
   difficulty: GridDifficulty
-  navigation?: GridNavigationMode
   onCellClick: (position: Position) => void
   onCellFlag?: (position: Position) => void
 }
 
 export const Grid: FC<GridProps> = ({
   difficulty,
-  navigation = 'scroll',
   onCellClick,
   onCellFlag,
 }) => {
@@ -26,22 +23,12 @@ export const Grid: FC<GridProps> = ({
     void initGrid(preset)
   }, [initGrid, preset])
 
-  if (navigation === 'panzoom') {
-    return (
-      <PanZoomGrid
-        rows={preset.rows}
-        cols={preset.cols}
-        onCellClick={onCellClick}
-        onCellFlag={onCellFlag}
-      />
-    )
-  }
-
   return (
-    <ScrollGrid
+    <PanZoomGrid
       rows={preset.rows}
       cols={preset.cols}
       onCellClick={onCellClick}
+      onCellFlag={onCellFlag}
     />
   )
 }

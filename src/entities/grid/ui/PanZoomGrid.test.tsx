@@ -108,17 +108,20 @@ describe('PanZoomGrid', () => {
     expect(scene).toHaveStyle({ padding: '48px' })
 
     const viewport = container.querySelector(`.${cssModule.viewport}`)
-    expect(viewport).toHaveAttribute('data-interaction-mode', 'reveal')
-    expect(viewport?.className).not.toContain(cssModule.viewportPan)
+    expect(viewport).toHaveAttribute('data-interaction-mode', 'pan')
+    expect(viewport?.className).toContain(cssModule.viewportPan)
   })
 
-  test('applies pan mode classes and camera transform updates', async () => {
+  test('toggles pan mode classes and camera transform updates', async () => {
     const preset = GRID_PRESETS.expert
     const { container, scope } = await renderGrid(preset)
+    const viewport = container.querySelector(`.${cssModule.viewport}`)
+
+    await selectMode(scope, 'reveal')
+    expect(viewport).toHaveAttribute('data-interaction-mode', 'reveal')
+    expect(viewport?.className).not.toContain(cssModule.viewportPan)
 
     await selectMode(scope, 'pan')
-
-    const viewport = container.querySelector(`.${cssModule.viewport}`)
     expect(viewport).toHaveAttribute('data-interaction-mode', 'pan')
     expect(viewport?.className).toContain(cssModule.viewportPan)
 
@@ -140,6 +143,11 @@ describe('PanZoomGrid', () => {
     const { scope, onCellClick, onCellFlag } = await renderGrid(preset)
     const cell = screen.getByRole('button', { name: 'Cell 0:0' })
 
+    fireEvent.click(cell)
+    expect(onCellClick).not.toHaveBeenCalled()
+    expect(onCellFlag).not.toHaveBeenCalled()
+
+    await selectMode(scope, 'reveal')
     fireEvent.click(cell)
     expect(onCellClick).toHaveBeenCalledTimes(1)
     expect(onCellClick).toHaveBeenCalledWith({ row: 0, col: 0 })

@@ -1,4 +1,4 @@
-export { useViewportScroll as useGridScroll, useGridPanZoom } from './hooks'
+export { useGridPanZoom } from './hooks'
 export type { GridPanZoom } from './hooks'
 export { Grid } from './ui'
 export { generateGrid } from './helpers'
@@ -17,7 +17,6 @@ export type {
   GridGenerationOptions,
   GridInteractionMode,
   GridMatrix,
-  GridNavigationMode,
   PanZoomCellSizeLimits,
   PanZoomConfig,
   PanZoomLimits,

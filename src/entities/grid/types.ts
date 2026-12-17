@@ -39,20 +39,6 @@ export type WheelDeltaLike = {
   deltaMode: number
 }
 
-export type Scroll = {
-  position: Position
-  limit: Position
-}
-
-export type Viewport = {
-  container: HTMLDivElement | null
-  cols: number // int
-  rows: number // int
-  width: number // px
-  height: number // px
-  cell: number // px
-}
-
 export type GridCell = {
   id: string
   position: Position
@@ -63,8 +49,6 @@ export type GridCell = {
 export type GridMatrix = GridCell[][]
 
 export type GridDifficulty = 'beginner' | 'intermediate' | 'expert'
-
-export type GridNavigationMode = 'scroll' | 'panzoom'
 
 export type GridInteractionMode = 'pan' | 'reveal' | 'flag'
 

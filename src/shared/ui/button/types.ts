@@ -8,7 +8,7 @@ export type ButtonBaseProps = {
     content: string
     underlayer: string
   }>
-  onMouseDown?: MouseEventHandler
+  onClick?: MouseEventHandler
 } & (
   | {
       label: string
@@ -36,14 +36,4 @@ export type ButtonBaseProps = {
           }
         }
     ))
-) &
-  (
-    | {
-        onClick: MouseEventHandler
-        onMouseUp?: never
-      }
-    | {
-        onClick?: never
-        onMouseUp: MouseEventHandler
-      }
-  )
+)

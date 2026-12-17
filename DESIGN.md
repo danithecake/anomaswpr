@@ -4,6 +4,14 @@ Design tokens and visual principles for ANOMASWPR, transferred from the
 `Foundations` page of the Penpot file `Main` (token set `anomaswpr/base`,
 theme `anomaswpr/default`).
 
+## Navigation
+
+Panzoom (pan and zoom with on-screen controls) is the only navigation model
+for the game field. Per-cell scrolling and its scrolling controls are not part
+of the current design. The interaction mode starts in "Pan", so clicking a cell
+does not perform an action until the player explicitly selects "Reveal" or
+"Flag".
+
 ## Design Principles
 
 - **Responsive Minesweeper.** The project is a visual variation of
@@ -22,7 +30,7 @@ theme `anomaswpr/default`).
   `40×96px` / `96×40px`.
 - No state is communicated by color alone (current cells are empty; future
   cell states must add glyphs).
-- In the panzoom prototype, `scale < 1` is an overview scale: only panning is
+- In panzoom navigation, `scale < 1` is an overview scale: only panning is
   allowed, while reveal and flag actions are blocked until the player zooms
   back to `scale >= 1` and explicitly selects an action mode again.
 
@@ -138,7 +146,6 @@ Geometry constants used in code:
 ```text
 GRID_BOX: outer gap 48px, inner gap 4px, border 1px
 CELL_BOX: outer gap 2px, inner gap 1px, border 1px
-Legacy scroll cell size: CELL_SIZE.min = 24px, CELL_SIZE.max = 32px
 ```
 
 Cell hover visual scale uses `motion.cell.hover.scale = 0.96`

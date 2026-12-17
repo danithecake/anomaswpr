@@ -1,6 +1,5 @@
 import clsx from 'clsx'
 import { MouseEventHandler, useCallback, useState } from 'react'
-import { isFunction } from '../../guards'
 import { ButtonBaseProps } from './types'
 
 export const ButtonBase: FC<ButtonBaseProps> = ({
@@ -8,31 +7,15 @@ export const ButtonBase: FC<ButtonBaseProps> = ({
   icon,
   className,
   onClick,
-  onMouseDown,
-  onMouseUp,
 }) => {
   const [isActive, setActiveState] = useState<boolean>(false)
 
-  const handlePointerDown = useCallback<MouseEventHandler>(
-    (event) => {
-      setActiveState(true)
-
-      if (isFunction(onMouseDown)) {
-        onMouseDown(event)
-      }
-    },
-    [onMouseDown, setActiveState]
-  )
-  const handlePointerUp = useCallback<MouseEventHandler>(
-    (event) => {
-      setActiveState(false)
-
-      if (isFunction(onMouseUp)) {
-        onMouseUp(event)
-      }
-    },
-    [onMouseUp, setActiveState]
-  )
+  const handlePointerDown = useCallback(() => {
+    setActiveState(true)
+  }, [])
+  const handlePointerUp = useCallback(() => {
+    setActiveState(false)
+  }, [])
   const handleContextMenu = useCallback<MouseEventHandler>((event) => {
     event.preventDefault()
   }, [])

@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { GRID_PRESETS } from '../constants'
 import { createEmptyGrid } from '../helpers'
 import { $grid, initGridFx } from '../model'
-import type { GridDifficulty, GridNavigationMode } from '../types'
+import type { GridDifficulty } from '../types'
 import { Grid } from './Grid'
 
-describe('Grid navigation lifecycle', () => {
+describe('Grid lifecycle', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'ResizeObserver',
@@ -17,16 +17,9 @@ describe('Grid navigation lifecycle', () => {
         disconnect = vi.fn()
       }
     )
-    vi.spyOn(document.body, 'getBoundingClientRect').mockReturnValue({
-      width: 1600,
-      height: 400,
-    } as DOMRect)
   })
 
-  const renderGrid = async (
-    difficulty: GridDifficulty,
-    navigation: GridNavigationMode
-  ) => {
+  const renderGrid = async (difficulty: GridDifficulty) => {
     let initCalls = 0
     const scope = fork({
       handlers: [
@@ -41,7 +34,6 @@ describe('Grid navigation lifecycle', () => {
     })
     const props = {
       difficulty,
-      navigation,
       onCellClick: vi.fn(),
     }
     const view = render(
@@ -62,40 +54,36 @@ describe('Grid navigation lifecycle', () => {
     }
   }
 
-  test('does not reinitialize grid when navigation changes', async () => {
+  test('does not reinitialize grid when rerendered with the same difficulty', async () => {
     const { rerender, scope, props, getInitCalls } = await renderGrid(
-      'beginner',
-      'scroll'
+      'beginner'
     )
 
     const initialGrid = scope.getState($grid)
     expect(getInitCalls()).toBe(1)
     expect(initialGrid).toHaveLength(GRID_PRESETS.beginner.rows)
 
-    for (const navigation of ['panzoom', 'scroll'] as const) {
-      rerender(
-        <Provider value={scope}>
-          <Grid {...props} navigation={navigation} />
-        </Provider>
-      )
-      await act(async () => {
-        await Promise.resolve()
-      })
-      expect(getInitCalls()).toBe(1)
-      expect(scope.getState($grid)).toBe(initialGrid)
-    }
+    rerender(
+      <Provider value={scope}>
+        <Grid {...props} />
+      </Provider>
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(getInitCalls()).toBe(1)
+    expect(scope.getState($grid)).toBe(initialGrid)
   })
 
   test('reinitializes grid when difficulty changes', async () => {
     const { rerender, scope, props, getInitCalls } = await renderGrid(
-      'beginner',
-      'panzoom'
+      'beginner'
     )
     const initialGrid = scope.getState($grid)
 
     rerender(
       <Provider value={scope}>
-        <Grid {...props} difficulty="expert" navigation="panzoom" />
+        <Grid {...props} difficulty="expert" />
       </Provider>
     )
 
