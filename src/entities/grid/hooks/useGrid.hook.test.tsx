@@ -9,7 +9,16 @@ import {
   PANZOOM_CELL_VISIBLE_MAX,
   PANZOOM_CELL_VISIBLE_MIN,
 } from '../constants'
-import { $panZoomState, panZoomViewportUpdated } from '../model'
+import { createEmptyGrid } from '../helpers'
+import {
+  $gameStatus,
+  $grid,
+  $gridGenerated,
+  $panZoomState,
+  cellRevealRequested,
+  panZoomViewportUpdated,
+} from '../model'
+import type { GridMatrix, Position } from '../types'
 import { useGrid } from './useGrid.hook'
 
 const createWrapper = (scope: ReturnType<typeof fork>) => {
@@ -18,6 +27,14 @@ const createWrapper = (scope: ReturnType<typeof fork>) => {
   )
 
   return Wrapper
+}
+
+const createAnomalyGrid = (anomaly: Position): GridMatrix => {
+  const grid = createEmptyGrid({ rows: 2, cols: 2 })
+
+  grid[anomaly.row][anomaly.col].anomaly = true
+
+  return grid
 }
 
 describe('useGrid', () => {
@@ -139,5 +156,38 @@ describe('useGrid', () => {
     })
 
     expect(scope.getState($panZoomState).camera.scale).toBe(1)
+  })
+
+  test('exposes playing game status by default', () => {
+    const scope = fork()
+    const wrapper = createWrapper(scope)
+
+    const { result } = renderHook(() => useGrid(), { wrapper })
+
+    expect(result.current.gameStatus).toBe('playing')
+  })
+
+  test('updates exposed game status when revealing an anomaly ends the game', async () => {
+    const anomaly: Position = { row: 0, col: 1 }
+    const grid = createAnomalyGrid(anomaly)
+    const scope = fork({
+      values: [
+        [$grid, grid],
+        [$gridGenerated, true],
+        [$gameStatus, 'playing'],
+      ],
+    })
+    const wrapper = createWrapper(scope)
+
+    const { result } = renderHook(() => useGrid(), { wrapper })
+
+    expect(result.current.gameStatus).toBe('playing')
+
+    await act(async () => {
+      await allSettled(cellRevealRequested, { scope, params: anomaly })
+    })
+
+    expect(result.current.gameStatus).toBe('lost')
+    expect(scope.getState($gameStatus)).toBe('lost')
   })
 })

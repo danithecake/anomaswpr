@@ -3,6 +3,7 @@
 
 :root {
   --bg-primary: var(--color-stone-50);
+  --bg-subtle: var(--color-stone-100);
   --text-primary: var(--color-stone-800);
   --border-color-primary: currentColor;
   --color-accent: theme('colors.rose.600');
@@ -39,6 +40,14 @@ body {
 
 .bg-primary {
   background-color: var(--bg-primary);
+}
+
+.bg-subtle {
+  background-color: var(--bg-subtle);
+}
+
+.bg-text-primary {
+  background-color: var(--text-primary);
 }
 
 .text-primary {

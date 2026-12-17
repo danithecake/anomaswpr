@@ -21,6 +21,7 @@ const createPanZoom = (
   isOverview: false,
   canInteractWithCells: true,
   isZoomEnabled: true,
+  gameStatus: 'playing',
   pan: vi.fn(),
   zoomAt: vi.fn(),
   zoomIn: vi.fn(),
@@ -125,9 +126,50 @@ describe('GridPanZoomControls', () => {
     expect(panRadio).toBeChecked()
     expect(revealRadio).toBeDisabled()
     expect(flagRadio).toBeDisabled()
+    expect(panRadio.closest('label')).not.toHaveClass('opacity-50')
+    expect(revealRadio.closest('label')).toHaveClass('opacity-50')
+    expect(flagRadio.closest('label')).toHaveClass('opacity-50')
 
     fireEvent.click(revealRadio)
     fireEvent.click(flagRadio)
     expect(panZoom.setInteractionMode).not.toHaveBeenCalled()
+  })
+
+  test.each(['won', 'lost'] as const)(
+    'disables reveal and flag with reduced opacity when the game is %s',
+    (gameStatus) => {
+      const panZoom = createPanZoom({ gameStatus, mode: 'pan' })
+      mockedUseGrid.mockReturnValue(panZoom)
+      render(<GridPanZoomControls />)
+
+      const panRadio = screen.getByRole('radio', { name: 'Pan' })
+      const revealRadio = screen.getByRole('radio', { name: 'Reveal' })
+      const flagRadio = screen.getByRole('radio', { name: 'Flag' })
+
+      expect(panRadio).toBeEnabled()
+      expect(revealRadio).toBeDisabled()
+      expect(flagRadio).toBeDisabled()
+      expect(panRadio.closest('label')).not.toHaveClass('opacity-50')
+      expect(revealRadio.closest('label')).toHaveClass('opacity-50')
+      expect(flagRadio.closest('label')).toHaveClass('opacity-50')
+
+      fireEvent.click(revealRadio)
+      fireEvent.click(flagRadio)
+      expect(panZoom.setInteractionMode).not.toHaveBeenCalled()
+    }
+  )
+
+  test('highlights the active mode option with a subtle background and border', () => {
+    mockedUseGrid.mockReturnValue(createPanZoom({ mode: 'reveal' }))
+    render(<GridPanZoomControls />)
+
+    const panRadio = screen.getByRole('radio', { name: 'Pan' })
+    const revealRadio = screen.getByRole('radio', { name: 'Reveal' })
+    const flagRadio = screen.getByRole('radio', { name: 'Flag' })
+
+    expect(revealRadio).toBeChecked()
+    expect(revealRadio.closest('label')).toHaveClass('bg-subtle', 'border')
+    expect(panRadio.closest('label')).not.toHaveClass('bg-subtle')
+    expect(flagRadio.closest('label')).not.toHaveClass('bg-subtle')
   })
 })

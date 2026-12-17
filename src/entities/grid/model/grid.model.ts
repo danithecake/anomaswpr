@@ -36,3 +36,7 @@ export const $gridConfig = createStore<GridConfig>(
 export const $grid = createStore<GridMatrix>([])
   .on(initFx, (_, config) => createEmptyGrid(config))
   .on(generateGridFx.doneData, (_, payload) => payload)
+
+export const $gridGenerated = createStore(false)
+  .on(initFx, () => false)
+  .on(generateGridFx.doneData, () => true)

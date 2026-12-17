@@ -1,8 +1,13 @@
 export { useGrid } from './hooks'
 export type { GridPanZoom } from './hooks'
 export { Grid } from './ui'
-export { generateGrid } from './helpers'
-export { generateGridFx } from './model'
+export { generateGrid, revealArea } from './helpers'
+export {
+  $gameStatus,
+  cellFlagRequested,
+  cellRevealRequested,
+  generateGridFx,
+} from './model'
 export {
   GRID_PRESETS,
   GRID_DIFFICULTIES,
@@ -11,6 +16,8 @@ export {
 export { isGridDifficulty } from './helpers'
 export type {
   Camera,
+  CellState,
+  GameStatus,
   GridCell,
   GridConfig,
   GridDifficulty,

@@ -39,11 +39,16 @@ export type WheelDeltaLike = {
   deltaMode: number
 }
 
+export type CellState = 'closed' | 'opened' | 'flagged'
+
+export type GameStatus = 'playing' | 'won' | 'lost'
+
 export type GridCell = {
   id: string
   position: Position
   anomaly: boolean
   adjacentAnomalies: number // int
+  state: CellState
 }
 
 export type GridMatrix = GridCell[][]

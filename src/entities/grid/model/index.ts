@@ -1,4 +1,10 @@
-export { $grid, initFx as initGridFx, generateGridFx } from './grid.model'
+export { $grid, $gridGenerated, initFx as initGridFx, generateGridFx } from './grid.model'
+export {
+  $gameStatus,
+  $pendingFirstClick,
+  cellRevealRequested,
+  cellFlagRequested,
+} from './game.model'
 export {
   $panZoomState,
   $panZoomCamera,

@@ -91,6 +91,20 @@ describe('generateGrid', () => {
     expect(grid.flat()).toHaveLength(24)
   })
 
+  test('creates every generated cell in the closed state', () => {
+    const grid = generateGrid({
+      rows: 4,
+      cols: 6,
+      anomalies: 3,
+      firstClick: { row: 1, col: 1 },
+      random: createSeededRandom(1),
+    })
+
+    grid.flat().forEach((cell) => {
+      expect(cell.state).toBe('closed')
+    })
+  })
+
   test('marks every cell with a boolean anomaly flag', () => {
     const grid = generateGrid({
       rows: 5,
