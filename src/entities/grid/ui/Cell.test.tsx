@@ -91,7 +91,7 @@ describe('Cell', () => {
     expect(button).not.toHaveTextContent('✳')
   })
 
-  test('renders an anomaly cell opened after loss with a dark background and light glyph', () => {
+  test('renders an anomaly cell opened after loss without an icon or content', () => {
     render(
       <Cell
         cell={{
@@ -106,7 +106,6 @@ describe('Cell', () => {
     const button = screen.getByRole('button', {
       name: 'Cell 1:2, opened, anomaly',
     })
-    const glyph = screen.getByText('✳')
 
     expect(button).toHaveClass('bg-text-primary')
     expect(button).toHaveClass(cssModule.opened)
@@ -115,8 +114,9 @@ describe('Cell', () => {
     expect(button).not.toHaveClass('bg-accent')
     expect(button).not.toHaveClass('anomaly')
     expect(cssModule).not.toHaveProperty('anomaly')
-    expect(glyph).toHaveClass(cssModule.anomalyGlyph)
-    expect(glyph).toHaveAttribute('aria-hidden', 'true')
+    expect(cssModule).not.toHaveProperty('anomalyGlyph')
+    expect(button).toHaveTextContent(/^$/)
+    expect(screen.queryByText('✳')).not.toBeInTheDocument()
     expect(button).not.toHaveTextContent('2')
   })
 

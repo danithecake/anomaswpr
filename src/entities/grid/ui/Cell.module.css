@@ -49,7 +49,3 @@
   transition: none;
 }
 
-.anomalyGlyph {
-  color: var(--bg-primary);
-  line-height: 1;
-}

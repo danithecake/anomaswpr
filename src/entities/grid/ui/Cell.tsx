@@ -50,11 +50,6 @@ export const Cell: FC<CellProps> = ({ cell, onClick }) => {
         onClick={handleClick}
         aria-label={getAriaLabel(cell)}
       >
-        {isOpenedAnomaly && (
-          <span className={cssModule.anomalyGlyph} aria-hidden="true">
-            ✳
-          </span>
-        )}
         {showNumber && (
           <span className="text-primary">{cell.adjacentAnomalies}</span>
         )}
