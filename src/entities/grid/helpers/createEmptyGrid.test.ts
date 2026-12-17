@@ -21,6 +21,14 @@ describe('createEmptyGrid', () => {
     })
   })
 
+  test('creates every cell in the closed state', () => {
+    const grid = createEmptyGrid({ rows: 3, cols: 5 })
+
+    grid.flat().forEach((cell) => {
+      expect(cell.state).toBe('closed')
+    })
+  })
+
   test('fills every cell with a unique id and its own position', () => {
     const grid = createEmptyGrid({ rows: 3, cols: 4 })
     const ids = new Set<string>()
