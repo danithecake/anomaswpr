@@ -127,7 +127,10 @@ export const createInitialPanZoomCamera = (
   return clampPanZoomCamera(
     {
       scale,
-      offset: { x: 0, y: 0 },
+      offset: {
+        x: (viewport.width - scene.width * scale) / 2,
+        y: (viewport.height - scene.height * scale) / 2,
+      },
     },
     viewport,
     scene,
