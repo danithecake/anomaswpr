@@ -130,7 +130,10 @@ export const createInitialPanZoomCamera = (
       scaledSceneWidth <= viewport.width
         ? (viewport.width - scaledSceneWidth) / 2
         : 0,
-    y: (viewport.height - scaledSceneHeight) / 2,
+    y:
+      scaledSceneHeight <= viewport.height
+        ? (viewport.height - scaledSceneHeight) / 2
+        : 0,
   }
 
   return clampPanZoomCamera(

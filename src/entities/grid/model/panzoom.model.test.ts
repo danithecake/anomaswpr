@@ -85,7 +85,7 @@ describe('panzoom model viewport initialization', () => {
     expect(state.scene).toEqual(scene)
     expect(state.limits).toEqual(limits)
     expect(state.camera).toEqual(expectedCamera)
-    expect(state.camera.offset).toEqual({ x: 0, y: -256 })
+    expect(state.camera.offset).toEqual({ x: 0, y: 0 })
     expect(state.mode).toBe('pan')
   })
 
