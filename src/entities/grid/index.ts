@@ -1,6 +1,9 @@
+import type { Grid as GridState } from './hooks'
+import { Grid as GridComponent } from './ui'
+
 export { useGrid } from './hooks'
-export type { GridPanZoom } from './hooks'
-export { Grid } from './ui'
+export const Grid = GridComponent
+export type Grid = GridState
 export { generateGrid, revealArea } from './helpers'
 export {
   $gameStatus,
@@ -24,9 +27,9 @@ export type {
   GridGenerationOptions,
   GridInteractionMode,
   GridMatrix,
-  PanZoomCellSizeLimits,
-  PanZoomConfig,
-  PanZoomLimits,
+  ViewportCellSizeLimits,
+  ViewportConfig,
+  ViewportLimits,
   Point,
   Position,
   Size,

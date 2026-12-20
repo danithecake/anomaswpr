@@ -2,86 +2,86 @@ import { allSettled, fork } from 'effector'
 import { describe, expect, test } from 'vitest'
 import {
   GRID_PRESETS,
-  PANZOOM_CELL_VISIBLE_BASE,
-  PANZOOM_CELL_VISIBLE_MAX,
-  PANZOOM_CELL_VISIBLE_MIN,
-  PANZOOM_MAX_SCALE,
+  VIEWPORT_CELL_VISIBLE_BASE,
+  VIEWPORT_CELL_VISIBLE_MAX,
+  VIEWPORT_CELL_VISIBLE_MIN,
+  VIEWPORT_MAX_SCALE,
 } from '../constants'
 import {
-  createInitialPanZoomCamera,
-  getPanZoomLimits,
-  getPanZoomSceneSize,
+  createInitialViewportCamera,
+  getViewportLimits,
+  getViewportSceneSize,
 } from '../helpers'
 import type {
-  PanZoomCellSizeLimits,
-  PanZoomConfig,
+  ViewportCellSizeLimits,
+  ViewportConfig,
   Size,
 } from '../types'
 import {
-  $panZoomState,
+  $viewport,
   gridInteractionModeSelectedEvent,
-  panZoomPanRequestedEvent,
-  panZoomResetRequestedEvent,
-  panZoomSessionStartedEvent,
-  panZoomViewportUpdatedEvent,
-  panZoomZoomRequestedEvent,
-} from './panzoom.model'
+  panRequestedEvent,
+  viewportResetRequestedEvent,
+  viewportSessionStartedEvent,
+  viewportUpdatedEvent,
+  zoomRequestedEvent,
+} from './viewport.model'
 
 const expert = GRID_PRESETS.expert
 const beginner = GRID_PRESETS.beginner
 
-const defaultCellLimits: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-  maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+const defaultCellLimits: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
 }
 
-const desktopCellLimits: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_BASE,
-  maxCellSize: PANZOOM_CELL_VISIBLE_BASE,
+const desktopCellLimits: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_BASE,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_BASE,
 }
 
 const initialize = async (
   scope: ReturnType<typeof fork>,
-  config: PanZoomConfig = beginner,
-  viewport: Size = { width: 400, height: 300 },
-  cellSizeLimits: PanZoomCellSizeLimits = defaultCellLimits
+  config: ViewportConfig = beginner,
+  view: Size = { width: 400, height: 300 },
+  cellSizeLimits: ViewportCellSizeLimits = defaultCellLimits
 ): Promise<void> => {
-  await allSettled(panZoomViewportUpdatedEvent, {
+  await allSettled(viewportUpdatedEvent, {
     scope,
-    params: { viewport, config, cellSizeLimits },
+    params: { view, config, cellSizeLimits },
   })
 }
 
-describe('panzoom model viewport initialization', () => {
+describe('viewport model initialization', () => {
   test('ignores zero viewport and initializes on first positive measurement', async () => {
     const scope = fork()
 
-    await allSettled(panZoomViewportUpdatedEvent, {
+    await allSettled(viewportUpdatedEvent, {
       scope,
       params: {
-        viewport: { width: 0, height: 0 },
+        view: { width: 0, height: 0 },
         config: expert,
         cellSizeLimits: defaultCellLimits,
       },
     })
 
-    const ignoredState = scope.getState($panZoomState)
+    const ignoredState = scope.getState($viewport)
 
     expect(ignoredState.config).toBeNull()
     expect(Number.isFinite(ignoredState.camera.scale)).toBe(true)
 
     await initialize(scope, expert)
 
-    const state = scope.getState($panZoomState)
-    const scene = getPanZoomSceneSize(expert)
-    const limits = getPanZoomLimits(defaultCellLimits)
-    const expectedCamera = createInitialPanZoomCamera(
+    const state = scope.getState($viewport)
+    const scene = getViewportSceneSize(expert)
+    const limits = getViewportLimits(defaultCellLimits)
+    const expectedCamera = createInitialViewportCamera(
       { width: 400, height: 300 },
       scene,
       limits
     )
 
-    expect(state.viewport).toEqual({ width: 400, height: 300 })
+    expect(state.view).toEqual({ width: 400, height: 300 })
     expect(state.scene).toEqual(scene)
     expect(state.limits).toEqual(limits)
     expect(state.camera).toEqual(expectedCamera)
@@ -112,7 +112,7 @@ describe('panzoom model viewport initialization', () => {
         cellSizeLimits
       )
 
-      const state = scope.getState($panZoomState)
+      const state = scope.getState($viewport)
 
       expect(state.camera.scale).toBeCloseTo(expectedScale, 10)
       expect(state.mode).toBe('pan')
@@ -124,7 +124,7 @@ describe('panzoom model viewport initialization', () => {
 
     await initialize(scope, beginner, { width: 1920, height: 1080 })
 
-    const state = scope.getState($panZoomState)
+    const state = scope.getState($viewport)
 
     expect(state.camera.scale).toBe(1)
     expect(state.camera.offset).toEqual({ x: 708, y: 288 })
@@ -138,7 +138,7 @@ describe('panzoom model viewport initialization', () => {
       maxCellSize: 40,
     })
 
-    const state = scope.getState($panZoomState)
+    const state = scope.getState($viewport)
 
     expect(state.limits).toEqual({
       minScale: 0.6,
@@ -146,11 +146,11 @@ describe('panzoom model viewport initialization', () => {
       initialScale: 1,
     })
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 0.5, anchor: { x: 550, y: 400 } },
     })
-    expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(0.6, 10)
+    expect(scope.getState($viewport).camera.scale).toBeCloseTo(0.6, 10)
   })
 
   test('locks scale to 1 when cell limits report the xl breakpoint', async () => {
@@ -163,7 +163,7 @@ describe('panzoom model viewport initialization', () => {
       desktopCellLimits
     )
 
-    const state = scope.getState($panZoomState)
+    const state = scope.getState($viewport)
 
     expect(state.limits).toEqual({
       minScale: 1,
@@ -171,12 +171,12 @@ describe('panzoom model viewport initialization', () => {
       initialScale: 1,
     })
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 2, anchor: { x: 200, y: 150 } },
     })
 
-    expect(scope.getState($panZoomState)).toBe(state)
+    expect(scope.getState($viewport)).toBe(state)
   })
 
   test('resets session state on re-entry', async () => {
@@ -188,27 +188,27 @@ describe('panzoom model viewport initialization', () => {
       scope,
       params: 'pan',
     })
-    await allSettled(panZoomSessionStartedEvent, { scope })
+    await allSettled(viewportSessionStartedEvent, { scope })
 
-    const state = scope.getState($panZoomState)
+    const state = scope.getState($viewport)
 
     expect(state.config).toBeNull()
-    expect(state.viewport).toEqual({ width: 0, height: 0 })
+    expect(state.view).toEqual({ width: 0, height: 0 })
     expect(state.mode).toBe('pan')
     expect(state.camera).toEqual({ scale: 1, offset: { x: 0, y: 0 } })
     expect(state.cellSizeLimits).toEqual(defaultCellLimits)
   })
 })
 
-describe('panzoom model interaction mode', () => {
+describe('viewport model interaction mode', () => {
   test('switches to pan when scale drops below 1 and blocks reveal and flag', async () => {
     const scope = fork()
 
     await initialize(scope, expert)
-    const initial = scope.getState($panZoomState)
+    const initial = scope.getState($viewport)
     const overviewScale = initial.limits.minScale
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: {
         scale: overviewScale,
@@ -216,7 +216,7 @@ describe('panzoom model interaction mode', () => {
       },
     })
 
-    const overview = scope.getState($panZoomState)
+    const overview = scope.getState($viewport)
 
     expect(overview.camera.scale).toBeLessThan(1)
     expect(overview.mode).toBe('pan')
@@ -225,15 +225,15 @@ describe('panzoom model interaction mode', () => {
       scope,
       params: 'reveal',
     })
-    expect(scope.getState($panZoomState).mode).toBe('pan')
+    expect(scope.getState($viewport).mode).toBe('pan')
 
     await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'flag',
     })
-    expect(scope.getState($panZoomState).mode).toBe('pan')
+    expect(scope.getState($viewport).mode).toBe('pan')
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: {
         scale: 1,
@@ -241,14 +241,14 @@ describe('panzoom model interaction mode', () => {
       },
     })
 
-    expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(1, 10)
-    expect(scope.getState($panZoomState).mode).toBe('pan')
+    expect(scope.getState($viewport).camera.scale).toBeCloseTo(1, 10)
+    expect(scope.getState($viewport).mode).toBe('pan')
 
     await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
-    expect(scope.getState($panZoomState).mode).toBe('reveal')
+    expect(scope.getState($viewport).mode).toBe('reveal')
   })
 
   test('keeps the selected mode on reset when scale is at least 1', async () => {
@@ -259,20 +259,20 @@ describe('panzoom model interaction mode', () => {
       scope,
       params: 'flag',
     })
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
-      params: { scale: PANZOOM_MAX_SCALE, anchor: { x: 200, y: 150 } },
+      params: { scale: VIEWPORT_MAX_SCALE, anchor: { x: 200, y: 150 } },
     })
-    await allSettled(panZoomResetRequestedEvent, { scope })
+    await allSettled(viewportResetRequestedEvent, { scope })
 
-    const state = scope.getState($panZoomState)
-    const scene = getPanZoomSceneSize(expert)
+    const state = scope.getState($viewport)
+    const scene = getViewportSceneSize(expert)
 
     expect(state.camera).toEqual(
-      createInitialPanZoomCamera(
+      createInitialViewportCamera(
         { width: 400, height: 300 },
         scene,
-        getPanZoomLimits(defaultCellLimits)
+        getViewportLimits(defaultCellLimits)
       )
     )
     expect(state.mode).toBe('flag')
@@ -286,7 +286,7 @@ describe('panzoom model interaction mode', () => {
       scope,
       params: 'reveal',
     })
-    await allSettled(panZoomPanRequestedEvent, {
+    await allSettled(panRequestedEvent, {
       scope,
       params: { x: 30, y: -20 },
     })
@@ -294,52 +294,52 @@ describe('panzoom model interaction mode', () => {
     const nextViewport = { width: 400, height: 300 }
     await initialize(scope, beginner, nextViewport)
 
-    const state = scope.getState($panZoomState)
-    const scene = getPanZoomSceneSize(beginner)
+    const state = scope.getState($viewport)
+    const scene = getViewportSceneSize(beginner)
 
     expect(state.config).toEqual({
       rows: beginner.rows,
       cols: beginner.cols,
     })
     expect(state.camera).toEqual(
-      createInitialPanZoomCamera(
+      createInitialViewportCamera(
         nextViewport,
         scene,
-        getPanZoomLimits(defaultCellLimits)
+        getViewportLimits(defaultCellLimits)
       )
     )
     expect(state.mode).toBe('pan')
   })
 })
 
-describe('panzoom model camera operations', () => {
+describe('viewport model camera operations', () => {
   test('applies pan only in pan mode', async () => {
     const scope = fork()
 
     await initialize(scope, expert)
-    const initial = scope.getState($panZoomState).camera
+    const initial = scope.getState($viewport).camera
 
     await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
-    await allSettled(panZoomPanRequestedEvent, {
+    await allSettled(panRequestedEvent, {
       scope,
       params: { x: -30, y: -20 },
     })
 
-    expect(scope.getState($panZoomState).camera).toEqual(initial)
+    expect(scope.getState($viewport).camera).toEqual(initial)
 
     await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'pan',
     })
-    await allSettled(panZoomPanRequestedEvent, {
+    await allSettled(panRequestedEvent, {
       scope,
       params: { x: -30, y: -20 },
     })
 
-    const moved = scope.getState($panZoomState).camera
+    const moved = scope.getState($viewport).camera
 
     expect(moved.offset.x).toBeCloseTo(initial.offset.x - 30, 10)
     expect(moved.offset.y).toBeCloseTo(initial.offset.y - 20, 10)
@@ -349,28 +349,28 @@ describe('panzoom model camera operations', () => {
     const scope = fork()
 
     await initialize(scope, expert)
-    const initial = scope.getState($panZoomState)
+    const initial = scope.getState($viewport)
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 1, anchor: { x: 200, y: 150 } },
     })
 
-    expect(scope.getState($panZoomState)).toBe(initial)
+    expect(scope.getState($viewport)).toBe(initial)
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 100, anchor: { x: 200, y: 150 } },
     })
-    const zoomed = scope.getState($panZoomState)
+    const zoomed = scope.getState($viewport)
 
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 100, anchor: { x: 200, y: 150 } },
     })
 
-    expect(scope.getState($panZoomState)).toBe(zoomed)
-    expect(zoomed.camera.scale).toBe(PANZOOM_MAX_SCALE)
+    expect(scope.getState($viewport)).toBe(zoomed)
+    expect(zoomed.camera.scale).toBe(VIEWPORT_MAX_SCALE)
   })
 
   test('preserves center focus during ordinary resize and keeps working scale', async () => {
@@ -379,11 +379,11 @@ describe('panzoom model camera operations', () => {
     const nextViewport = { width: 500, height: 350 }
 
     await initialize(scope, expert, prevViewport)
-    await allSettled(panZoomZoomRequestedEvent, {
+    await allSettled(zoomRequestedEvent, {
       scope,
       params: { scale: 1.4, anchor: { x: 200, y: 150 } },
     })
-    const prevState = scope.getState($panZoomState)
+    const prevState = scope.getState($viewport)
     const focusScene = {
       x:
         (prevViewport.width / 2 - prevState.camera.offset.x) /
@@ -393,16 +393,16 @@ describe('panzoom model camera operations', () => {
         prevState.camera.scale,
     }
 
-    await allSettled(panZoomViewportUpdatedEvent, {
+    await allSettled(viewportUpdatedEvent, {
       scope,
       params: {
-        viewport: nextViewport,
+        view: nextViewport,
         config: expert,
         cellSizeLimits: defaultCellLimits,
       },
     })
 
-    const nextState = scope.getState($panZoomState)
+    const nextState = scope.getState($viewport)
     const nextCenterScene = {
       x:
         (nextViewport.width / 2 - nextState.camera.offset.x) /

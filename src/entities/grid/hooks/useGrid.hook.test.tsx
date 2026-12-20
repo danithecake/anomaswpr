@@ -5,18 +5,18 @@ import type { PropsWithChildren } from 'react'
 import { describe, expect, test } from 'vitest'
 import {
   GRID_PRESETS,
-  PANZOOM_CELL_VISIBLE_BASE,
-  PANZOOM_CELL_VISIBLE_MAX,
-  PANZOOM_CELL_VISIBLE_MIN,
+  VIEWPORT_CELL_VISIBLE_BASE,
+  VIEWPORT_CELL_VISIBLE_MAX,
+  VIEWPORT_CELL_VISIBLE_MIN,
 } from '../constants'
 import { createEmptyGrid } from '../helpers'
 import {
   $gameStatus,
   $grid,
   $gridGenerated,
-  $panZoomState,
+  $viewport,
   cellRevealRequestedEvent,
-  panZoomViewportUpdatedEvent,
+  viewportUpdatedEvent,
 } from '../model'
 import type { GridMatrix, Position } from '../types'
 import { useGrid } from './useGrid.hook'
@@ -42,14 +42,14 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdatedEvent, {
+    await allSettled(viewportUpdatedEvent, {
       scope,
       params: {
-        viewport: { width: 400, height: 300 },
+        view: { width: 400, height: 300 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-          maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+          minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+          maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
         },
       },
     })
@@ -65,7 +65,7 @@ describe('useGrid', () => {
       result.current.zoomIn()
     })
 
-    const zoomed = scope.getState($panZoomState).camera
+    const zoomed = scope.getState($viewport).camera
 
     expect(zoomed.scale).toBeCloseTo(1.25, 10)
 
@@ -73,13 +73,13 @@ describe('useGrid', () => {
       result.current.zoomOut()
     })
 
-    expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(1, 10)
+    expect(scope.getState($viewport).camera.scale).toBeCloseTo(1, 10)
 
     act(() => {
       result.current.zoomOut()
     })
 
-    const overviewState = scope.getState($panZoomState)
+    const overviewState = scope.getState($viewport)
 
     expect(overviewState.camera.scale).toBeLessThan(1)
     expect(overviewState.mode).toBe('pan')
@@ -88,7 +88,7 @@ describe('useGrid', () => {
       result.current.setInteractionMode('reveal')
     })
 
-    expect(scope.getState($panZoomState).mode).toBe('pan')
+    expect(scope.getState($viewport).mode).toBe('pan')
     expect(result.current.isOverview).toBe(true)
     expect(result.current.canInteractWithCells).toBe(false)
   })
@@ -97,14 +97,14 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdatedEvent, {
+    await allSettled(viewportUpdatedEvent, {
       scope,
       params: {
-        viewport: { width: 400, height: 300 },
+        view: { width: 400, height: 300 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-          maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+          minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+          maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
         },
       },
     })
@@ -122,22 +122,22 @@ describe('useGrid', () => {
     act(() => {
       result.current.reset()
     })
-    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
-    expect(scope.getState($panZoomState).mode).toBe('flag')
+    expect(scope.getState($viewport).camera).toEqual(initialCamera)
+    expect(scope.getState($viewport).mode).toBe('flag')
   })
 
   test('reports zoom as disabled when cell limits are fixed at 40px', async () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdatedEvent, {
+    await allSettled(viewportUpdatedEvent, {
       scope,
       params: {
-        viewport: { width: 1280, height: 800 },
+        view: { width: 1280, height: 800 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: PANZOOM_CELL_VISIBLE_BASE,
-          maxCellSize: PANZOOM_CELL_VISIBLE_BASE,
+          minCellSize: VIEWPORT_CELL_VISIBLE_BASE,
+          maxCellSize: VIEWPORT_CELL_VISIBLE_BASE,
         },
       },
     })
@@ -155,7 +155,7 @@ describe('useGrid', () => {
       result.current.zoomIn()
     })
 
-    expect(scope.getState($panZoomState).camera.scale).toBe(1)
+    expect(scope.getState($viewport).camera.scale).toBe(1)
   })
 
   test('exposes playing game status by default', () => {

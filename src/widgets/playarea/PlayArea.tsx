@@ -1,5 +1,5 @@
 import { MouseEventHandler, useCallback } from 'react'
-import { GridPanZoomControls } from '@features'
+import { GameModeControls, ViewportControls } from '@features'
 import { Grid } from '@entities'
 import type { GridDifficulty, Position } from '@entities'
 
@@ -28,7 +28,10 @@ export const PlayArea: FC<PlayAreaProps> = ({
         onCellClick={onCellClick}
         onCellFlag={onCellFlag}
       />
-      <GridPanZoomControls />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-min w-min max-w-full -translate-x-1/2 flex-col items-center">
+        <ViewportControls />
+        <GameModeControls />
+      </div>
     </div>
   )
 }

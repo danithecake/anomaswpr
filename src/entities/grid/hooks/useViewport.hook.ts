@@ -1,39 +1,39 @@
 import { useUnit } from 'effector-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  PANZOOM_CELL_VISIBLE_MAX,
-  PANZOOM_CELL_VISIBLE_MIN,
-  PANZOOM_WHEEL_SENSITIVITY,
+  VIEWPORT_CELL_VISIBLE_MAX,
+  VIEWPORT_CELL_VISIBLE_MIN,
+  VIEWPORT_WHEEL_SENSITIVITY,
 } from '../constants'
 import { normalizeWheelDelta } from '../helpers'
 import {
-  $panZoomState,
-  panZoomPanRequestedEvent,
-  panZoomSessionStartedEvent,
-  panZoomViewportUpdatedEvent,
-  panZoomZoomRequestedEvent,
+  $viewport,
+  panRequestedEvent,
+  viewportSessionStartedEvent,
+  viewportUpdatedEvent,
+  zoomRequestedEvent,
 } from '../model'
 import type {
-  PanZoomCellSizeLimits,
-  PanZoomConfig,
+  ViewportCellSizeLimits,
+  ViewportConfig,
   Point,
   Size,
 } from '../types'
 
-const DEFAULT_CELL_SIZE_LIMITS: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-  maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+const DEFAULT_CELL_SIZE_LIMITS: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
 }
 
 const readCellSizeLimits = (
   element: HTMLElement
-): PanZoomCellSizeLimits => {
+): ViewportCellSizeLimits => {
   const styles = getComputedStyle(element)
   const minCellSize = Number.parseFloat(
-    styles.getPropertyValue('--panzoom-cell-min-size')
+    styles.getPropertyValue('--viewport-cell-min-size')
   )
   const maxCellSize = Number.parseFloat(
-    styles.getPropertyValue('--panzoom-cell-max-size')
+    styles.getPropertyValue('--viewport-cell-max-size')
   )
 
   return {
@@ -101,19 +101,19 @@ const isPositiveSize = (size: Size): boolean =>
   size.width > 0 &&
   size.height > 0
 
-// ADR-2: single entry point for panzoom viewport observation and gestures.
+// ADR-2: single entry point for viewport observation and gestures.
 export const useViewport = (
-  config: PanZoomConfig
+  config: ViewportConfig
 ): {
   containerRef: (node: HTMLDivElement | null) => void
   isPanning: boolean
 } => {
   const { rows, cols } = config
-  const panZoomState = useUnit($panZoomState)
-  const panZoomPan = useUnit(panZoomPanRequestedEvent)
-  const panZoomZoom = useUnit(panZoomZoomRequestedEvent)
-  const startSession = useUnit(panZoomSessionStartedEvent)
-  const updateViewport = useUnit(panZoomViewportUpdatedEvent)
+  const viewportState = useUnit($viewport)
+  const viewportPan = useUnit(panRequestedEvent)
+  const viewportZoom = useUnit(zoomRequestedEvent)
+  const startSession = useUnit(viewportSessionStartedEvent)
+  const updateViewport = useUnit(viewportUpdatedEvent)
 
   const [element, setElement] = useState<HTMLDivElement | null>(null)
   const [isPanning, setIsPanning] = useState(false)
@@ -122,14 +122,14 @@ export const useViewport = (
   }, [])
 
   const stateRef = useRef({
-    scale: panZoomState.camera.scale,
-    mode: panZoomState.mode,
-    viewportHeight: panZoomState.viewport.height,
+    scale: viewportState.camera.scale,
+    mode: viewportState.mode,
+    viewportHeight: viewportState.view.height,
     zoomEnabled:
-      panZoomState.limits.maxScale > panZoomState.limits.minScale,
+      viewportState.limits.maxScale > viewportState.limits.minScale,
   })
-  const configRef = useRef<PanZoomConfig>({ rows, cols })
-  const cellSizeLimitsRef = useRef<PanZoomCellSizeLimits>(
+  const configRef = useRef<ViewportConfig>({ rows, cols })
+  const cellSizeLimitsRef = useRef<ViewportCellSizeLimits>(
     DEFAULT_CELL_SIZE_LIMITS
   )
   const lastViewportRef = useRef<Size | null>(null)
@@ -187,7 +187,7 @@ export const useViewport = (
       pendingZoomRef.current = null
 
       if (panDelta.x !== 0 || panDelta.y !== 0) {
-        panZoomPan(panDelta)
+        viewportPan(panDelta)
       }
 
       if (!pendingZoom) {
@@ -197,12 +197,12 @@ export const useViewport = (
       const requestedScale =
         pendingZoom.kind === 'wheel'
           ? stateRef.current.scale *
-            Math.exp(-pendingZoom.deltaYpx * PANZOOM_WHEEL_SENSITIVITY)
+            Math.exp(-pendingZoom.deltaYpx * VIEWPORT_WHEEL_SENSITIVITY)
           : pendingZoom.requestedScale
 
-      panZoomZoom({ scale: requestedScale, anchor: pendingZoom.anchor })
+      viewportZoom({ scale: requestedScale, anchor: pendingZoom.anchor })
     })
-  }, [panZoomPan, panZoomZoom])
+  }, [viewportPan, viewportZoom])
 
   useEffect(() => {
     startSession()
@@ -214,18 +214,18 @@ export const useViewport = (
 
   useEffect(() => {
     stateRef.current = {
-      scale: panZoomState.camera.scale,
-      mode: panZoomState.mode,
-      viewportHeight: panZoomState.viewport.height,
+      scale: viewportState.camera.scale,
+      mode: viewportState.mode,
+      viewportHeight: viewportState.view.height,
       zoomEnabled:
-        panZoomState.limits.maxScale > panZoomState.limits.minScale,
+        viewportState.limits.maxScale > viewportState.limits.minScale,
     }
   }, [
-    panZoomState.camera.scale,
-    panZoomState.mode,
-    panZoomState.viewport.height,
-    panZoomState.limits.maxScale,
-    panZoomState.limits.minScale,
+    viewportState.camera.scale,
+    viewportState.mode,
+    viewportState.view.height,
+    viewportState.limits.maxScale,
+    viewportState.limits.minScale,
   ])
 
   useEffect(() => {
@@ -244,7 +244,7 @@ export const useViewport = (
 
     if (viewport && isPositiveSize(viewport)) {
       updateViewport({
-        viewport,
+        view: viewport,
         config: { rows, cols },
         cellSizeLimits: cellSizeLimitsRef.current,
       })
@@ -281,7 +281,7 @@ export const useViewport = (
       }
 
       updateViewport({
-        viewport,
+        view: viewport,
         config: {
           rows: currentConfig.rows,
           cols: currentConfig.cols,
@@ -301,7 +301,7 @@ export const useViewport = (
     if (gestureRef.current.kind !== 'idle') {
       cancelActiveGesture(element, true)
     }
-  }, [panZoomState.mode, element, cancelActiveGesture])
+  }, [viewportState.mode, element, cancelActiveGesture])
 
   useEffect(() => {
     if (!element) {

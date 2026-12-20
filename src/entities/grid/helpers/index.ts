@@ -3,12 +3,12 @@ export { createEmptyGrid } from './createEmptyGrid'
 export { isGridDifficulty } from './isGridDifficulty'
 export { revealArea } from './revealArea'
 export {
-  getPanZoomSceneSize,
-  getPanZoomLimits,
-  createInitialPanZoomCamera,
-  clampPanZoomCamera,
-  panPanZoomCamera,
+  getViewportSceneSize,
+  getViewportLimits,
+  createInitialViewportCamera,
+  clampViewportCamera,
+  panViewportCamera,
   zoomCameraAt,
-  resizePanZoomCamera,
+  resizeViewportCamera,
   normalizeWheelDelta,
-} from './panZoomCamera'
+} from './viewportCamera'

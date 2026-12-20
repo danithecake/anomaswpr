@@ -4,7 +4,7 @@ import { Provider } from 'effector-react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { PlayArea } from './PlayArea'
 
-describe('PlayArea panzoom navigation', () => {
+describe('PlayArea viewport navigation', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/game/beginner')
     vi.stubGlobal(
@@ -34,7 +34,7 @@ describe('PlayArea panzoom navigation', () => {
     return { ...view, scope, onCellClick, onCellFlag }
   }
 
-  test('renders panzoom grid and controls without a navigation query', async () => {
+  test('renders viewport grid and controls without a navigation query', async () => {
     const { onCellClick } = renderPlayArea()
 
     await waitFor(() => {
@@ -57,7 +57,7 @@ describe('PlayArea panzoom navigation', () => {
 
   test('ignores the navigation query parameter for any value', async () => {
     for (const url of [
-      '/game/beginner?navigation=panzoom',
+      '/game/beginner?navigation=viewport',
       '/game/beginner?navigation=scroll',
       '/game/beginner?navigation=',
     ]) {

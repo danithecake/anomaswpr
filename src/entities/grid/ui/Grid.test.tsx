@@ -15,7 +15,7 @@ import {
   $grid,
   gridInteractionModeSelectedEvent,
   initGridFx,
-  panZoomZoomRequestedEvent,
+  zoomRequestedEvent,
 } from '../model'
 import type { GridDifficulty } from '../types'
 import { Grid } from './Grid'
@@ -121,7 +121,7 @@ describe('Grid lifecycle', () => {
   })
 })
 
-describe('Grid panzoom rendering and interaction', () => {
+describe('Grid viewport rendering and interaction', () => {
   let observerCallback: ResizeObserverCallback | null
 
   beforeEach(() => {
@@ -225,7 +225,7 @@ describe('Grid panzoom rendering and interaction', () => {
     expect(viewport?.className).toContain(cssModule.viewportPan)
 
     act(() => {
-      void allSettled(panZoomZoomRequestedEvent, {
+      void allSettled(zoomRequestedEvent, {
         scope,
         params: { scale: 1.25, anchor: { x: 200, y: 150 } },
       })
@@ -264,7 +264,7 @@ describe('Grid panzoom rendering and interaction', () => {
 
     await selectMode(scope, 'reveal')
     await act(async () => {
-      await allSettled(panZoomZoomRequestedEvent, {
+      await allSettled(zoomRequestedEvent, {
         scope,
         params: { scale: 0.5, anchor: { x: 200, y: 150 } },
       })

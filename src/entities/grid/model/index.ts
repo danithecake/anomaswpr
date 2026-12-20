@@ -6,17 +6,17 @@ export {
   cellFlagRequestedEvent,
 } from './game.model'
 export {
-  $panZoomState,
-  $panZoomCamera,
-  $panZoomLimits,
-  $panZoomViewport,
-  $panZoomScene,
+  $viewport,
+  $viewportCamera,
+  $viewportLimits,
+  $viewportView,
+  $viewportScene,
   $gridInteractionMode,
-  panZoomSessionStartedEvent,
-  panZoomViewportUpdatedEvent,
-  panZoomPanRequestedEvent,
-  panZoomZoomRequestedEvent,
-  panZoomResetRequestedEvent,
+  viewportSessionStartedEvent,
+  viewportUpdatedEvent,
+  panRequestedEvent,
+  zoomRequestedEvent,
+  viewportResetRequestedEvent,
   gridInteractionModeSelectedEvent,
-} from './panzoom.model'
-export type { PanZoomState } from './panzoom.model'
+} from './viewport.model'
+export type { ViewportState } from './viewport.model'

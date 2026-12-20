@@ -1,16 +1,16 @@
 import {
-  PANZOOM_CELL_OUTER_BASE,
-  PANZOOM_CELL_VISIBLE_BASE,
-  PANZOOM_CELL_VISIBLE_MAX,
-  PANZOOM_CELL_VISIBLE_MIN,
-  PANZOOM_GRID_FRAME_GUTTER,
-  PANZOOM_SCENE_MARGIN,
+  VIEWPORT_CELL_OUTER_BASE,
+  VIEWPORT_CELL_VISIBLE_BASE,
+  VIEWPORT_CELL_VISIBLE_MAX,
+  VIEWPORT_CELL_VISIBLE_MIN,
+  VIEWPORT_GRID_FRAME_GUTTER,
+  VIEWPORT_SCENE_MARGIN,
 } from '../constants'
 import type {
   Camera,
-  PanZoomCellSizeLimits,
-  PanZoomConfig,
-  PanZoomLimits,
+  ViewportCellSizeLimits,
+  ViewportConfig,
+  ViewportLimits,
   Point,
   Size,
   WheelDeltaLike,
@@ -25,14 +25,14 @@ const isPositiveSize = (size: Size): boolean =>
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value))
 
-const DEFAULT_CELL_SIZE_LIMITS: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-  maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+const DEFAULT_CELL_SIZE_LIMITS: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
 }
 
 const normalizeCellSizeLimits = (
-  limits: PanZoomCellSizeLimits = DEFAULT_CELL_SIZE_LIMITS
-): PanZoomCellSizeLimits => {
+  limits: ViewportCellSizeLimits = DEFAULT_CELL_SIZE_LIMITS
+): ViewportCellSizeLimits => {
   const minCellSize =
     Number.isFinite(limits.minCellSize) && limits.minCellSize > 0
       ? limits.minCellSize
@@ -47,27 +47,27 @@ const normalizeCellSizeLimits = (
     : { minCellSize: maxCellSize, maxCellSize: minCellSize }
 }
 
-export const getPanZoomSceneSize = (
-  config: Pick<PanZoomConfig, 'rows' | 'cols'>
+export const getViewportSceneSize = (
+  config: Pick<ViewportConfig, 'rows' | 'cols'>
 ): Size => {
   const baseFrameWidth =
-    config.cols * PANZOOM_CELL_OUTER_BASE + PANZOOM_GRID_FRAME_GUTTER
+    config.cols * VIEWPORT_CELL_OUTER_BASE + VIEWPORT_GRID_FRAME_GUTTER
   const baseFrameHeight =
-    config.rows * PANZOOM_CELL_OUTER_BASE + PANZOOM_GRID_FRAME_GUTTER
+    config.rows * VIEWPORT_CELL_OUTER_BASE + VIEWPORT_GRID_FRAME_GUTTER
 
   return {
-    width: baseFrameWidth + PANZOOM_SCENE_MARGIN * 2,
-    height: baseFrameHeight + PANZOOM_SCENE_MARGIN * 2,
+    width: baseFrameWidth + VIEWPORT_SCENE_MARGIN * 2,
+    height: baseFrameHeight + VIEWPORT_SCENE_MARGIN * 2,
   }
 }
 
-export const getPanZoomLimits = (
-  cellSizeLimits: PanZoomCellSizeLimits = DEFAULT_CELL_SIZE_LIMITS
-): PanZoomLimits => {
+export const getViewportLimits = (
+  cellSizeLimits: ViewportCellSizeLimits = DEFAULT_CELL_SIZE_LIMITS
+): ViewportLimits => {
   const { minCellSize, maxCellSize } =
     normalizeCellSizeLimits(cellSizeLimits)
-  const minScale = minCellSize / PANZOOM_CELL_VISIBLE_BASE
-  const maxScale = maxCellSize / PANZOOM_CELL_VISIBLE_BASE
+  const minScale = minCellSize / VIEWPORT_CELL_VISIBLE_BASE
+  const maxScale = maxCellSize / VIEWPORT_CELL_VISIBLE_BASE
 
   return {
     minScale,
@@ -86,11 +86,11 @@ const clampAxis = (
   return clamp(offset, Math.min(0, boundary), Math.max(0, boundary))
 }
 
-export const clampPanZoomCamera = (
+export const clampViewportCamera = (
   camera: Camera,
   viewport: Size,
   scene: Size,
-  limits: PanZoomLimits
+  limits: ViewportLimits
 ): Camera => {
   const scale = clamp(camera.scale, limits.minScale, limits.maxScale)
 
@@ -113,10 +113,10 @@ export const clampPanZoomCamera = (
   }
 }
 
-export const createInitialPanZoomCamera = (
+export const createInitialViewportCamera = (
   viewport: Size,
   scene: Size,
-  limits: PanZoomLimits = getPanZoomLimits()
+  limits: ViewportLimits = getViewportLimits()
 ): Camera => {
   if (!isPositiveSize(viewport) || !isPositiveSize(scene)) {
     return { scale: limits.initialScale, offset: { x: 0, y: 0 } }
@@ -136,7 +136,7 @@ export const createInitialPanZoomCamera = (
         : 0,
   }
 
-  return clampPanZoomCamera(
+  return clampViewportCamera(
     {
       scale,
       offset,
@@ -147,14 +147,14 @@ export const createInitialPanZoomCamera = (
   )
 }
 
-export const panPanZoomCamera = (
+export const panViewportCamera = (
   camera: Camera,
   delta: Point,
   viewport: Size,
   scene: Size,
-  limits: PanZoomLimits
+  limits: ViewportLimits
 ): Camera =>
-  clampPanZoomCamera(
+  clampViewportCamera(
     {
       scale: camera.scale,
       offset: {
@@ -173,7 +173,7 @@ export const zoomCameraAt = (
   anchor: Point,
   viewport: Size,
   scene: Size,
-  limits: PanZoomLimits
+  limits: ViewportLimits
 ): Camera => {
   const nextScale = clamp(
     requestedScale,
@@ -182,13 +182,13 @@ export const zoomCameraAt = (
   )
 
   if (nextScale === camera.scale) {
-    return clampPanZoomCamera(camera, viewport, scene, limits)
+    return clampViewportCamera(camera, viewport, scene, limits)
   }
 
   const sceneX = (anchor.x - camera.offset.x) / camera.scale
   const sceneY = (anchor.y - camera.offset.y) / camera.scale
 
-  return clampPanZoomCamera(
+  return clampViewportCamera(
     {
       scale: nextScale,
       offset: {
@@ -202,12 +202,12 @@ export const zoomCameraAt = (
   )
 }
 
-export const resizePanZoomCamera = (
+export const resizeViewportCamera = (
   prevCamera: Camera,
   prevViewport: Size,
   nextViewport: Size,
   nextScene: Size,
-  nextLimits: PanZoomLimits
+  nextLimits: ViewportLimits
 ): Camera => {
   if (!isPositiveSize(nextViewport) || !isPositiveSize(nextScene)) {
     return prevCamera
@@ -223,7 +223,7 @@ export const resizePanZoomCamera = (
   const focusSceneY =
     (prevViewport.height / 2 - prevCamera.offset.y) / prevCamera.scale
 
-  return clampPanZoomCamera(
+  return clampViewportCamera(
     {
       scale: nextScale,
       offset: {

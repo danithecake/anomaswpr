@@ -3,8 +3,8 @@ import { useUnit } from 'effector-react'
 import { useCallback, useEffect } from 'react'
 import {
   GRID_PRESETS,
-  PANZOOM_CELL_OUTER_BASE,
-  PANZOOM_SCENE_MARGIN,
+  VIEWPORT_CELL_OUTER_BASE,
+  VIEWPORT_SCENE_MARGIN,
 } from '../constants'
 import { useGrid, useViewport } from '../hooks'
 import { $grid, initGridFx } from '../model'
@@ -24,9 +24,9 @@ export const Grid: FC<GridProps> = ({
   onCellFlag,
 }) => {
   const preset = GRID_PRESETS[difficulty]
-  const grid = useUnit($grid)
+  const gridMatrix = useUnit($grid)
   const initGrid = useUnit(initGridFx)
-  const panZoom = useGrid()
+  const grid = useGrid()
   const { containerRef, isPanning } = useViewport(preset)
 
   useEffect(() => {
@@ -35,46 +35,46 @@ export const Grid: FC<GridProps> = ({
 
   const handleCellClick = useCallback(
     (position: Position) => {
-      if (!panZoom.canInteractWithCells) {
+      if (!grid.canInteractWithCells) {
         return
       }
 
-      if (panZoom.mode === 'reveal') {
+      if (grid.mode === 'reveal') {
         onCellClick(position)
         return
       }
 
-      if (panZoom.mode === 'flag') {
+      if (grid.mode === 'flag') {
         onCellFlag?.(position)
       }
     },
     [
-      panZoom.canInteractWithCells,
-      panZoom.mode,
+      grid.canInteractWithCells,
+      grid.mode,
       onCellClick,
       onCellFlag,
     ]
   )
 
-  const transform = `translate3d(${panZoom.camera.offset.x}px, ${panZoom.camera.offset.y}px, 0) scale(${panZoom.camera.scale})`
+  const transform = `translate3d(${grid.camera.offset.x}px, ${grid.camera.offset.y}px, 0) scale(${grid.camera.scale})`
 
   return (
     <div
       ref={containerRef}
       className={clsx(
         cssModule.viewport,
-        panZoom.mode === 'pan' && cssModule.viewportPan,
+        grid.mode === 'pan' && cssModule.viewportPan,
         isPanning && cssModule.viewportPanning
       )}
-      data-interaction-mode={panZoom.mode}
+      data-interaction-mode={grid.mode}
     >
       <div
         className={cssModule.scene}
-        style={{ transform, padding: PANZOOM_SCENE_MARGIN }}
+        style={{ transform, padding: VIEWPORT_SCENE_MARGIN }}
       >
         <GridBoard
-          grid={grid}
-          cellSize={PANZOOM_CELL_OUTER_BASE}
+          grid={gridMatrix}
+          cellSize={VIEWPORT_CELL_OUTER_BASE}
           onCellClick={handleCellClick}
         />
       </div>

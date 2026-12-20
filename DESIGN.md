@@ -6,7 +6,7 @@ theme `anomaswpr/default`).
 
 ## Navigation
 
-Panzoom (pan and zoom with on-screen controls) is the only navigation model
+Viewport (pan and zoom with on-screen controls) is the only navigation model
 for the game field. The interaction mode starts in "Pan", so clicking a cell
 does not perform an action until the player explicitly selects "Reveal" or
 "Flag".
@@ -29,7 +29,7 @@ does not perform an action until the player explicitly selects "Reveal" or
   `40×96px` / `96×40px`.
 - No state is communicated by color alone (current cells are empty; future
   cell states must add glyphs).
-- In panzoom navigation, `scale < 1` is an overview scale: only panning is
+- In viewport navigation, `scale < 1` is an overview scale: only panning is
   allowed, while reveal and flag actions are blocked until the player zooms
   back to `scale >= 1` and explicitly selects an action mode again.
 
@@ -126,18 +126,18 @@ The project uses the cell sizes implemented in code
 (`src/entities/grid/constants.ts`, `src/app/index.css`):
 
 ```text
-PANZOOM_CELL_VISIBLE_BASE = 40px
-PANZOOM_CELL_OUTER_BASE = 40 + 2 × 2 = 44px
-PANZOOM_CELL_VISIBLE_MIN = 24px
-PANZOOM_CELL_VISIBLE_MAX = 64px
-PANZOOM_MIN_SCALE = 24 / 40 = 0.6
-PANZOOM_MAX_SCALE = 64 / 40 = 1.6
-PANZOOM_ZOOM_STEP = 1.25
-PANZOOM_SCENE_MARGIN = 48px
+VIEWPORT_CELL_VISIBLE_BASE = 40px
+VIEWPORT_CELL_OUTER_BASE = 40 + 2 × 2 = 44px
+VIEWPORT_CELL_VISIBLE_MIN = 24px
+VIEWPORT_CELL_VISIBLE_MAX = 64px
+VIEWPORT_MIN_SCALE = 24 / 40 = 0.6
+VIEWPORT_MAX_SCALE = 64 / 40 = 1.6
+VIEWPORT_ZOOM_STEP = 1.25
+VIEWPORT_SCENE_MARGIN = 48px
 ```
 
 Responsive limits are set through CSS variables
-`--panzoom-cell-min-size` and `--panzoom-cell-max-size` in `src/app/index.css`;
+`--viewport-cell-min-size` and `--viewport-cell-max-size` in `src/app/index.css`;
 see the breakpoint table below.
 
 Geometry constants used in code:
@@ -191,8 +191,8 @@ Cell hover visual scale uses `motion.cell.hover.scale = 0.96`
 
 ## Responsive Breakpoints and Cell Scaling
 
-Runtime panzoom profiles are defined through TailwindCSS breakpoints using the
-CSS variables `--panzoom-cell-min-size` / `--panzoom-cell-max-size`. The base
+Runtime viewport profiles are defined through TailwindCSS breakpoints using the
+CSS variables `--viewport-cell-min-size` / `--viewport-cell-max-size`. The base
 visible cell size is `40px` (`outer 44px`), and `scale = cellSize / 40px`.
 
 | TailwindCSS breakpoint | Min cell size (visible / outer) | Max cell size (visible / outer) | Scale settings |

@@ -1,27 +1,27 @@
 import { useUnit } from 'effector-react'
 import { useCallback } from 'react'
-import { PANZOOM_ZOOM_STEP } from '../constants'
+import { VIEWPORT_ZOOM_STEP } from '../constants'
 import {
   $gameStatus,
-  $panZoomState,
+  $viewport,
   gridInteractionModeSelectedEvent,
-  panZoomPanRequestedEvent,
-  panZoomResetRequestedEvent,
-  panZoomZoomRequestedEvent,
+  panRequestedEvent,
+  viewportResetRequestedEvent,
+  zoomRequestedEvent,
 } from '../model'
 import type {
   Camera,
   GameStatus,
   GridInteractionMode,
-  PanZoomLimits,
+  ViewportLimits,
   Point,
   Size,
 } from '../types'
 
-export type GridPanZoom = {
-  viewport: Size
+export type Grid = {
+  view: Size
   scene: Size
-  limits: PanZoomLimits
+  limits: ViewportLimits
   camera: Camera
   mode: GridInteractionMode
   isOverview: boolean
@@ -36,12 +36,12 @@ export type GridPanZoom = {
   setInteractionMode: (mode: GridInteractionMode) => void
 }
 
-export const useGrid = (): GridPanZoom => {
-  const state = useUnit($panZoomState)
+export const useGrid = (): Grid => {
+  const state = useUnit($viewport)
   const gameStatus = useUnit($gameStatus)
-  const pan = useUnit(panZoomPanRequestedEvent)
-  const zoomAtRequested = useUnit(panZoomZoomRequestedEvent)
-  const reset = useUnit(panZoomResetRequestedEvent)
+  const pan = useUnit(panRequestedEvent)
+  const zoomAtRequested = useUnit(zoomRequestedEvent)
+  const reset = useUnit(viewportResetRequestedEvent)
   const selectInteractionMode = useUnit(gridInteractionModeSelectedEvent)
 
   const zoomAt = useCallback(
@@ -52,31 +52,31 @@ export const useGrid = (): GridPanZoom => {
   )
   const zoomIn = useCallback(() => {
     zoomAtRequested({
-      scale: state.camera.scale * PANZOOM_ZOOM_STEP,
+      scale: state.camera.scale * VIEWPORT_ZOOM_STEP,
       anchor: {
-        x: state.viewport.width / 2,
-        y: state.viewport.height / 2,
+        x: state.view.width / 2,
+        y: state.view.height / 2,
       },
     })
   }, [
     zoomAtRequested,
     state.camera.scale,
-    state.viewport.width,
-    state.viewport.height,
+    state.view.width,
+    state.view.height,
   ])
   const zoomOut = useCallback(() => {
     zoomAtRequested({
-      scale: state.camera.scale / PANZOOM_ZOOM_STEP,
+      scale: state.camera.scale / VIEWPORT_ZOOM_STEP,
       anchor: {
-        x: state.viewport.width / 2,
-        y: state.viewport.height / 2,
+        x: state.view.width / 2,
+        y: state.view.height / 2,
       },
     })
   }, [
     zoomAtRequested,
     state.camera.scale,
-    state.viewport.width,
-    state.viewport.height,
+    state.view.width,
+    state.view.height,
   ])
   const setInteractionMode = useCallback(
     (mode: GridInteractionMode) => {
@@ -88,7 +88,7 @@ export const useGrid = (): GridPanZoom => {
   const isZoomEnabled = state.limits.maxScale > state.limits.minScale
 
   return {
-    viewport: state.viewport,
+    view: state.view,
     scene: state.scene,
     limits: state.limits,
     camera: state.camera,

@@ -18,18 +18,18 @@ export type Camera = {
   offset: Point
 }
 
-export type PanZoomConfig = {
+export type ViewportConfig = {
   rows: number // int
   cols: number // int
 }
 
-export type PanZoomLimits = {
+export type ViewportLimits = {
   minScale: number
   maxScale: number
   initialScale: number
 }
 
-export type PanZoomCellSizeLimits = {
+export type ViewportCellSizeLimits = {
   minCellSize: number // px visible
   maxCellSize: number // px visible
 }
