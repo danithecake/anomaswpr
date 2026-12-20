@@ -19,6 +19,7 @@
       "@assets/*": ["./src/shared/assets/*"],
       "@shared": ["./src/shared"],
       "@entities": ["./src/entities"],
+      "@entities/*": ["./src/entities/*"],
       "@features": ["./src/features"],
       "@widgets": ["./src/widgets"],
       "@pages": ["./src/pages"],

@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { GRID_PRESETS } from '../constants'
-import type { GridMatrix, Position } from '../types'
+import type { GridMatrix, GridPreset, Position } from '../types'
 import { generateGrid } from './generateGrid'
+
+const presets = {
+  beginner: { rows: 9, cols: 9, anomalies: 10 },
+  intermediate: { rows: 16, cols: 16, anomalies: 40 },
+  expert: { rows: 16, cols: 30, anomalies: 99 },
+} as const satisfies Record<string, GridPreset>
 
 const createSeededRandom = (seed: number) => {
   let state = seed >>> 0
@@ -91,6 +96,20 @@ describe('generateGrid', () => {
     expect(grid.flat()).toHaveLength(24)
   })
 
+  test('creates every generated cell in the closed state', () => {
+    const grid = generateGrid({
+      rows: 4,
+      cols: 6,
+      anomalies: 3,
+      firstClick: { row: 1, col: 1 },
+      random: createSeededRandom(1),
+    })
+
+    grid.flat().forEach((cell) => {
+      expect(cell.state).toBe('closed')
+    })
+  })
+
   test('marks every cell with a boolean anomaly flag', () => {
     const grid = generateGrid({
       rows: 5,
@@ -107,7 +126,7 @@ describe('generateGrid', () => {
   })
 
   test('marks exactly the configured number of anomalies for every preset', () => {
-    Object.values(GRID_PRESETS).forEach((preset) => {
+    Object.values(presets).forEach((preset) => {
       const grid = generateGrid({
         ...preset,
         firstClick: {
@@ -183,15 +202,15 @@ describe('generateGrid', () => {
   test('protects the first click and its eight neighbours', () => {
     const firstClick = { row: 8, col: 15 }
     const grid = generateGrid({
-      ...GRID_PRESETS.expert,
+      ...presets.expert,
       firstClick,
       random: createSeededRandom(11),
     })
 
     forEachProtected(
       firstClick,
-      GRID_PRESETS.expert.rows,
-      GRID_PRESETS.expert.cols,
+      presets.expert.rows,
+      presets.expert.cols,
       (row, col) => {
         expect(grid[row][col].anomaly).toBe(false)
       }
@@ -380,18 +399,8 @@ describe('generateGrid', () => {
     })
   })
 
-  test('defines the FAQ difficulty presets', () => {
-    expect(GRID_PRESETS.beginner).toEqual({ rows: 9, cols: 9, anomalies: 10 })
-    expect(GRID_PRESETS.intermediate).toEqual({
-      rows: 16,
-      cols: 16,
-      anomalies: 40,
-    })
-    expect(GRID_PRESETS.expert).toEqual({ rows: 16, cols: 30, anomalies: 99 })
-  })
-
   test('spreads anomalies evenly across eligible cells over many seeded runs', () => {
-    const { rows, cols, anomalies } = GRID_PRESETS.beginner
+    const { rows, cols, anomalies } = presets.beginner
     const firstClick: Position = { row: 4, col: 4 }
     const runs = 2000
     const counts = new Map<string, number>()

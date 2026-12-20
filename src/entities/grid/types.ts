@@ -18,18 +18,18 @@ export type Camera = {
   offset: Point
 }
 
-export type PanZoomConfig = {
+export type ViewportConfig = {
   rows: number // int
   cols: number // int
 }
 
-export type PanZoomLimits = {
+export type ViewportLimits = {
   minScale: number
   maxScale: number
   initialScale: number
 }
 
-export type PanZoomCellSizeLimits = {
+export type ViewportCellSizeLimits = {
   minCellSize: number // px visible
   maxCellSize: number // px visible
 }
@@ -39,24 +39,25 @@ export type WheelDeltaLike = {
   deltaMode: number
 }
 
+export type CellState = 'closed' | 'opened' | 'flagged'
+
 export type GridCell = {
   id: string
   position: Position
   anomaly: boolean
   adjacentAnomalies: number // int
+  state: CellState
 }
 
 export type GridMatrix = GridCell[][]
 
-export type GridDifficulty = 'beginner' | 'intermediate' | 'expert'
-
-export type GridInteractionMode = 'pan' | 'reveal' | 'flag'
-
-export type GridConfig = {
+export type GridPreset = {
   rows: number // int
   cols: number // int
   anomalies: number // int
 }
+
+export type GridConfig = GridPreset
 
 export type RandomSource = () => number
 

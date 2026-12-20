@@ -30,7 +30,7 @@ describe('GridBoard', () => {
     expect(
       container.querySelector('.animate-isometric-float')
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2, closed' }))
     expect(onCellClick).toHaveBeenCalledWith({ row: 1, col: 2 })
   })
 })

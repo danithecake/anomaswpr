@@ -7,6 +7,9 @@
 }
 
 .content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   width: 100%;
   height: 100%;
@@ -24,16 +27,25 @@
     background-color 0.5s;
 }
 
-.content:hover {
+.content:not(.opened):not(.flagged):hover {
   background-color: var(--color-stone-100);
   transform: scale(0.96);
 }
 
-/* After hover, so the anomaly background is not overridden by the hover one */
-.content.anomaly {
-  background-color: var(--color-accent);
+.opened {
+  background-color: var(--bg-subtle);
+  border-color: var(--bg-subtle);
+  cursor: default;
+  transition: none;
 }
 
-.content.anomaly:hover {
-  background-color: var(--color-accent);
+.anomalyOpened {
+  background-color: var(--text-primary);
+  border-color: var(--border-color-primary);
 }
+
+.flagged {
+  background-color: var(--color-accent);
+  transition: none;
+}
+

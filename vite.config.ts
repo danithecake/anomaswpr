@@ -11,6 +11,7 @@ export default defineConfig({
       '@assets/*': resolve('src/shared/assets*'),
       '@shared': resolve('src/shared'),
       '@entities': resolve('src/entities'),
+      '@entities/*': resolve('src/entities/*'),
       '@features': resolve('src/features'),
       '@widgets': resolve('src/widgets'),
       '@pages': resolve('src/pages'),

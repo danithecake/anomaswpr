@@ -1,10 +1,10 @@
 import { MouseEventHandler, useCallback } from 'react'
-import { GridPanZoomControls } from '@features'
-import { Grid } from '@entities'
-import type { GridDifficulty, Position } from '@entities'
+import { GameModeControls, ViewportControls } from '@features'
+import { GRID_PRESETS, Grid } from '@entities'
+import type { GameDifficulty, Position } from '@entities'
 
 type PlayAreaProps = {
-  difficulty: GridDifficulty
+  difficulty: GameDifficulty
   onCellClick: (position: Position) => void
   onCellFlag?: (position: Position) => void
 }
@@ -14,6 +14,7 @@ export const PlayArea: FC<PlayAreaProps> = ({
   onCellClick,
   onCellFlag,
 }) => {
+  const preset = GRID_PRESETS[difficulty]
   const handleContextMenu = useCallback<MouseEventHandler>((evt) => {
     evt.preventDefault()
   }, [])
@@ -24,11 +25,14 @@ export const PlayArea: FC<PlayAreaProps> = ({
       onContextMenu={handleContextMenu}
     >
       <Grid
-        difficulty={difficulty}
+        preset={preset}
         onCellClick={onCellClick}
         onCellFlag={onCellFlag}
       />
-      <GridPanZoomControls />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-min w-min max-w-full -translate-x-1/2 flex-col items-center">
+        <ViewportControls />
+        <GameModeControls />
+      </div>
     </div>
   )
 }

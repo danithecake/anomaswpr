@@ -2,31 +2,29 @@ import clsx from 'clsx'
 import { useUnit } from 'effector-react'
 import { useCallback, useEffect } from 'react'
 import {
-  GRID_PRESETS,
-  PANZOOM_CELL_OUTER_BASE,
-  PANZOOM_SCENE_MARGIN,
+  VIEWPORT_CELL_OUTER_BASE,
+  VIEWPORT_SCENE_MARGIN,
 } from '../constants'
-import { useGrid, useViewport } from '../hooks'
-import { $grid, initGridFx } from '../model'
-import type { GridDifficulty, Position } from '../types'
+import { useViewport } from '../hooks'
+import { $grid, $viewport, initGridFx } from '../model'
+import type { GridPreset, Position } from '../types'
 import cssModule from './Grid.module.css'
 import { GridBoard } from './GridBoard'
 
 type GridProps = {
-  difficulty: GridDifficulty
+  preset: GridPreset
   onCellClick: (position: Position) => void
   onCellFlag?: (position: Position) => void
 }
 
 export const Grid: FC<GridProps> = ({
-  difficulty,
+  preset,
   onCellClick,
   onCellFlag,
 }) => {
-  const preset = GRID_PRESETS[difficulty]
-  const grid = useUnit($grid)
+  const gridMatrix = useUnit($grid)
   const initGrid = useUnit(initGridFx)
-  const panZoom = useGrid()
+  const viewport = useUnit($viewport)
   const { containerRef, isPanning } = useViewport(preset)
 
   useEffect(() => {
@@ -35,46 +33,41 @@ export const Grid: FC<GridProps> = ({
 
   const handleCellClick = useCallback(
     (position: Position) => {
-      if (!panZoom.canInteractWithCells) {
+      if (viewport.camera.scale < 1) {
         return
       }
 
-      if (panZoom.mode === 'reveal') {
+      if (viewport.mode === 'reveal') {
         onCellClick(position)
         return
       }
 
-      if (panZoom.mode === 'flag') {
+      if (viewport.mode === 'flag') {
         onCellFlag?.(position)
       }
     },
-    [
-      panZoom.canInteractWithCells,
-      panZoom.mode,
-      onCellClick,
-      onCellFlag,
-    ]
+    [viewport.camera.scale, viewport.mode, onCellClick, onCellFlag]
   )
 
-  const transform = `translate3d(${panZoom.camera.offset.x}px, ${panZoom.camera.offset.y}px, 0) scale(${panZoom.camera.scale})`
+  const transform = `translate3d(${viewport.camera.offset.x}px, ${viewport.camera.offset.y}px, 0) scale(${viewport.camera.scale})`
 
   return (
     <div
       ref={containerRef}
       className={clsx(
         cssModule.viewport,
-        panZoom.mode === 'pan' && cssModule.viewportPan,
+        viewport.mode === 'pan' && cssModule.viewportPan,
         isPanning && cssModule.viewportPanning
       )}
-      data-interaction-mode={panZoom.mode}
+      data-interaction-mode={viewport.mode}
     >
       <div
         className={cssModule.scene}
-        style={{ transform, padding: PANZOOM_SCENE_MARGIN }}
+        style={{ transform, padding: VIEWPORT_SCENE_MARGIN }}
       >
         <GridBoard
-          grid={grid}
-          cellSize={PANZOOM_CELL_OUTER_BASE}
+          grid={gridMatrix}
+          cellSize={VIEWPORT_CELL_OUTER_BASE}
           onCellClick={handleCellClick}
         />
       </div>

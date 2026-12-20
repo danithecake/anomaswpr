@@ -1,76 +1,85 @@
 import { describe, expect, test } from 'vitest'
 import {
-  PANZOOM_CELL_OUTER_BASE,
-  PANZOOM_CELL_VISIBLE_BASE,
-  PANZOOM_CELL_VISIBLE_MAX,
-  PANZOOM_CELL_VISIBLE_MIN,
-  PANZOOM_GRID_FRAME_GUTTER,
-  PANZOOM_MAX_SCALE,
-  PANZOOM_MIN_SCALE,
-  PANZOOM_SCENE_MARGIN,
-  PANZOOM_WHEEL_SENSITIVITY,
-  GRID_PRESETS,
+  VIEWPORT_CELL_OUTER_BASE,
+  VIEWPORT_CELL_VISIBLE_BASE,
+  VIEWPORT_CELL_VISIBLE_MAX,
+  VIEWPORT_CELL_VISIBLE_MIN,
+  VIEWPORT_GRID_FRAME_GUTTER,
+  VIEWPORT_MAX_SCALE,
+  VIEWPORT_MIN_SCALE,
+  VIEWPORT_SCENE_MARGIN,
+  VIEWPORT_WHEEL_SENSITIVITY,
 } from '../constants'
-import type { Camera, PanZoomCellSizeLimits } from '../types'
+import type {
+  Camera,
+  GridPreset,
+  ViewportCellSizeLimits,
+} from '../types'
 import {
-  clampPanZoomCamera,
-  createInitialPanZoomCamera,
-  getPanZoomLimits,
-  getPanZoomSceneSize,
+  clampViewportCamera,
+  createInitialViewportCamera,
+  getViewportLimits,
+  getViewportSceneSize,
   normalizeWheelDelta,
-  panPanZoomCamera,
-  resizePanZoomCamera,
+  panViewportCamera,
+  resizeViewportCamera,
   zoomCameraAt,
-} from './panZoomCamera'
+} from './viewportCamera'
 
 const expectClose = (actual: number, expected: number): void => {
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-6)
 }
 
-const defaultCellLimits: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_MIN,
-  maxCellSize: PANZOOM_CELL_VISIBLE_MAX,
+const expertPreset = {
+  rows: 16,
+  cols: 30,
+  anomalies: 99,
+} satisfies GridPreset
+
+const defaultCellLimits: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
 }
 
-const desktopCellLimits: PanZoomCellSizeLimits = {
-  minCellSize: PANZOOM_CELL_VISIBLE_BASE,
-  maxCellSize: PANZOOM_CELL_VISIBLE_BASE,
+const desktopCellLimits: ViewportCellSizeLimits = {
+  minCellSize: VIEWPORT_CELL_VISIBLE_BASE,
+  maxCellSize: VIEWPORT_CELL_VISIBLE_BASE,
 }
 
-describe('getPanZoomSceneSize', () => {
+describe('getViewportSceneSize', () => {
   test('includes frame gutter and float extent in scene dimensions', () => {
-    const scene = getPanZoomSceneSize(GRID_PRESETS.expert)
+    const scene = getViewportSceneSize(expertPreset)
 
-    expect(PANZOOM_CELL_OUTER_BASE).toBe(44)
-    expect(PANZOOM_GRID_FRAME_GUTTER).toBe(12)
-    expect(PANZOOM_SCENE_MARGIN).toBe(48)
+    expect(VIEWPORT_CELL_OUTER_BASE).toBe(44)
+    expect(VIEWPORT_GRID_FRAME_GUTTER).toBe(12)
+    expect(VIEWPORT_SCENE_MARGIN).toBe(48)
     expect(scene.width).toBe(
-      GRID_PRESETS.expert.cols * PANZOOM_CELL_OUTER_BASE +
-        PANZOOM_GRID_FRAME_GUTTER +
-        PANZOOM_SCENE_MARGIN * 2
+      expertPreset.cols * VIEWPORT_CELL_OUTER_BASE +
+        VIEWPORT_GRID_FRAME_GUTTER +
+        VIEWPORT_SCENE_MARGIN * 2
     )
     expect(scene.height).toBe(
-      GRID_PRESETS.expert.rows * PANZOOM_CELL_OUTER_BASE +
-        PANZOOM_GRID_FRAME_GUTTER +
-        PANZOOM_SCENE_MARGIN * 2
+      expertPreset.rows * VIEWPORT_CELL_OUTER_BASE +
+        VIEWPORT_GRID_FRAME_GUTTER +
+        VIEWPORT_SCENE_MARGIN * 2
     )
     expect(scene).toEqual({ width: 1428, height: 812 })
   })
 })
 
-describe('getPanZoomLimits', () => {
+describe('getViewportLimits', () => {
   test('maps default visible cell bounds to scale limits', () => {
-    const limits = getPanZoomLimits(defaultCellLimits)
+    const limits = getViewportLimits(defaultCellLimits)
 
-    expect(PANZOOM_MIN_SCALE).toBeCloseTo(24 / 40, 10)
-    expect(PANZOOM_MAX_SCALE).toBeCloseTo(64 / 40, 10)
+    expect(VIEWPORT_MIN_SCALE).toBeCloseTo(24 / 40, 10)
+    expect(VIEWPORT_MAX_SCALE).toBeCloseTo(64 / 40, 10)
     expect(limits.minScale).toBeCloseTo(0.6, 10)
     expect(limits.maxScale).toBeCloseTo(1.6, 10)
     expect(limits.initialScale).toBe(1)
   })
 
   test('allows 24px to 40px cells on lg screens', () => {
-    const limits = getPanZoomLimits({
+    const limits = getViewportLimits({
       minCellSize: 24,
       maxCellSize: 40,
     })
@@ -83,7 +92,7 @@ describe('getPanZoomLimits', () => {
   })
 
   test('locks scale to 1 on xl screens with fixed 40px cells', () => {
-    const limits = getPanZoomLimits(desktopCellLimits)
+    const limits = getViewportLimits(desktopCellLimits)
 
     expect(limits).toEqual({
       minScale: 1,
@@ -93,7 +102,7 @@ describe('getPanZoomLimits', () => {
   })
 
   test('returns finite ordered limits for invalid cell ranges', () => {
-    const limits = getPanZoomLimits({
+    const limits = getViewportLimits({
       minCellSize: Number.NaN,
       maxCellSize: -10,
     })
@@ -106,9 +115,9 @@ describe('getPanZoomLimits', () => {
   })
 
   test('swaps cell size bounds when min exceeds max', () => {
-    const limits = getPanZoomLimits({
-      minCellSize: PANZOOM_CELL_VISIBLE_MAX,
-      maxCellSize: PANZOOM_CELL_VISIBLE_MIN,
+    const limits = getViewportLimits({
+      minCellSize: VIEWPORT_CELL_VISIBLE_MAX,
+      maxCellSize: VIEWPORT_CELL_VISIBLE_MIN,
     })
 
     expect(limits).toEqual({
@@ -119,11 +128,11 @@ describe('getPanZoomLimits', () => {
   })
 })
 
-describe('createInitialPanZoomCamera', () => {
+describe('createInitialViewportCamera', () => {
   test('aligns overflowing width to the left edge and overflowing height to the top edge', () => {
     const viewport = { width: 400, height: 300 }
-    const scene = getPanZoomSceneSize(GRID_PRESETS.expert)
-    const camera = createInitialPanZoomCamera(viewport, scene)
+    const scene = getViewportSceneSize(expertPreset)
+    const camera = createInitialViewportCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
     expect(camera.offset).toEqual({ x: 0, y: 0 })
@@ -132,7 +141,7 @@ describe('createInitialPanZoomCamera', () => {
   test('aligns width to the left edge and centers height when only width overflows', () => {
     const viewport = { width: 400, height: 1000 }
     const scene = { width: 500, height: 100 }
-    const camera = createInitialPanZoomCamera(viewport, scene)
+    const camera = createInitialViewportCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
     expect(camera.offset).toEqual({ x: 0, y: 450 })
@@ -141,7 +150,7 @@ describe('createInitialPanZoomCamera', () => {
   test('centers width and aligns height to the top edge when only height overflows', () => {
     const viewport = { width: 1000, height: 100 }
     const scene = { width: 100, height: 500 }
-    const camera = createInitialPanZoomCamera(viewport, scene)
+    const camera = createInitialViewportCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
     expect(camera.offset).toEqual({ x: 450, y: 0 })
@@ -150,7 +159,7 @@ describe('createInitialPanZoomCamera', () => {
   test('centers a fitting scene in the viewport without fitting scale up', () => {
     const viewport = { width: 2000, height: 2000 }
     const scene = { width: 100, height: 100 }
-    const camera = createInitialPanZoomCamera(viewport, scene)
+    const camera = createInitialViewportCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
     expect(camera.offset).toEqual({ x: 950, y: 950 })
@@ -159,24 +168,24 @@ describe('createInitialPanZoomCamera', () => {
   test('centers a scene scaled below 1 using the initial scale', () => {
     const viewport = { width: 400, height: 300 }
     const scene = { width: 100, height: 100 }
-    const limits = getPanZoomLimits({
+    const limits = getViewportLimits({
       minCellSize: 16,
       maxCellSize: 24,
     })
-    const camera = createInitialPanZoomCamera(viewport, scene, limits)
+    const camera = createInitialViewportCamera(viewport, scene, limits)
 
     expect(camera.scale).toBeCloseTo(0.6, 10)
     expect(camera.offset).toEqual({ x: 170, y: 120 })
   })
 })
 
-describe('clampPanZoomCamera', () => {
+describe('clampViewportCamera', () => {
   const viewport = { width: 400, height: 300 }
   const scene = { width: 1000, height: 800 }
-  const limits = getPanZoomLimits(defaultCellLimits)
+  const limits = getViewportLimits(defaultCellLimits)
 
   test('clamps oversized scene offsets into allowed bounds', () => {
-    const camera = clampPanZoomCamera(
+    const camera = clampViewportCamera(
       { scale: 1, offset: { x: 500, y: -2000 } },
       viewport,
       scene,
@@ -191,12 +200,12 @@ describe('clampPanZoomCamera', () => {
 
   test('allows fitting axes to move only inside the viewport', () => {
     const sceneFittingWidth = { width: 100, height: 300 }
-    const camera = panPanZoomCamera(
+    const camera = panViewportCamera(
       { scale: 1, offset: { x: 150, y: 0 } },
       { x: 80, y: -70 },
       viewport,
       sceneFittingWidth,
-      getPanZoomLimits(defaultCellLimits)
+      getViewportLimits(defaultCellLimits)
     )
 
     expect(camera.offset.x).toBe(230)
@@ -205,7 +214,7 @@ describe('clampPanZoomCamera', () => {
 
   test('returns a new camera without mutating the previous one', () => {
     const previous: Camera = { scale: 1, offset: { x: -100, y: -100 } }
-    const next = panPanZoomCamera(
+    const next = panViewportCamera(
       previous,
       { x: 20, y: 10 },
       viewport,
@@ -219,7 +228,7 @@ describe('clampPanZoomCamera', () => {
   })
 
   test('falls back to a zero offset and clamped scale for a non-positive viewport', () => {
-    const camera = clampPanZoomCamera(
+    const camera = clampViewportCamera(
       { scale: 99, offset: { x: 40, y: 40 } },
       { width: 0, height: 300 },
       scene,
@@ -235,7 +244,7 @@ describe('zoomCameraAt', () => {
   test('keeps the scene point under the anchor when bounds do not clamp', () => {
     const viewport = { width: 400, height: 300 }
     const scene = { width: 1000, height: 1000 }
-    const limits = getPanZoomLimits(defaultCellLimits)
+    const limits = getViewportLimits(defaultCellLimits)
     const camera: Camera = { scale: 1, offset: { x: -100, y: -100 } }
     const anchor = { x: 200, y: 150 }
     const scenePointBefore = {
@@ -263,9 +272,9 @@ describe('zoomCameraAt', () => {
 
   test('clamps requested scale to limits and still preserves anchor', () => {
     const viewport = { width: 279, height: 571 }
-    const scene = getPanZoomSceneSize(GRID_PRESETS.expert)
-    const limits = getPanZoomLimits(defaultCellLimits)
-    const camera = createInitialPanZoomCamera(viewport, scene, limits)
+    const scene = getViewportSceneSize(expertPreset)
+    const limits = getViewportLimits(defaultCellLimits)
+    const camera = createInitialViewportCamera(viewport, scene, limits)
     const anchor = {
       x: viewport.width / 2,
       y: viewport.height / 2,
@@ -279,7 +288,7 @@ describe('zoomCameraAt', () => {
       limits
     )
 
-    expect(next.scale).toBe(PANZOOM_MAX_SCALE)
+    expect(next.scale).toBe(VIEWPORT_MAX_SCALE)
     const scenePointBefore = {
       x: (anchor.x - camera.offset.x) / camera.scale,
       y: (anchor.y - camera.offset.y) / camera.scale,
@@ -295,7 +304,7 @@ describe('zoomCameraAt', () => {
   test('returns the clamped camera when requested scale equals current scale', () => {
     const viewport = { width: 400, height: 300 }
     const scene = { width: 1000, height: 1000 }
-    const limits = getPanZoomLimits(desktopCellLimits)
+    const limits = getViewportLimits(desktopCellLimits)
     const camera: Camera = { scale: 1, offset: { x: -100, y: -100 } }
 
     const next = zoomCameraAt(
@@ -311,12 +320,12 @@ describe('zoomCameraAt', () => {
   })
 })
 
-describe('resizePanZoomCamera', () => {
+describe('resizeViewportCamera', () => {
   test('keeps the scene point at the old viewport center before clamping', () => {
     const prevViewport = { width: 400, height: 300 }
     const nextViewport = { width: 500, height: 400 }
     const scene = { width: 1342, height: 726 }
-    const limits = getPanZoomLimits(defaultCellLimits)
+    const limits = getViewportLimits(defaultCellLimits)
     const prevCamera: Camera = {
       scale: 1,
       offset: { x: -300, y: -200 },
@@ -325,7 +334,7 @@ describe('resizePanZoomCamera', () => {
       x: (prevViewport.width / 2 - prevCamera.offset.x) / prevCamera.scale,
       y: (prevViewport.height / 2 - prevCamera.offset.y) / prevCamera.scale,
     }
-    const nextCamera = resizePanZoomCamera(
+    const nextCamera = resizeViewportCamera(
       prevCamera,
       prevViewport,
       nextViewport,
@@ -348,13 +357,13 @@ describe('resizePanZoomCamera', () => {
     const prevViewport = { width: 400, height: 300 }
     const nextViewport = { width: 1280, height: 800 }
     const scene = { width: 1342, height: 726 }
-    const prevLimits = getPanZoomLimits(defaultCellLimits)
-    const nextLimits = getPanZoomLimits(desktopCellLimits)
+    const prevLimits = getViewportLimits(defaultCellLimits)
+    const nextLimits = getViewportLimits(desktopCellLimits)
     const prevCamera: Camera = {
       scale: 1.5,
       offset: { x: -300, y: -200 },
     }
-    const nextCamera = resizePanZoomCamera(
+    const nextCamera = resizeViewportCamera(
       prevCamera,
       prevViewport,
       nextViewport,
@@ -373,7 +382,7 @@ describe('normalizeWheelDelta', () => {
     expect(normalizeWheelDelta({ deltaY: 3, deltaMode: 1 }, 500)).toBe(48)
     expect(normalizeWheelDelta({ deltaY: 2, deltaMode: 2 }, 500)).toBe(1000)
     expect(
-      Math.exp(-10 * PANZOOM_WHEEL_SENSITIVITY)
+      Math.exp(-10 * VIEWPORT_WHEEL_SENSITIVITY)
     ).toBeCloseTo(Math.exp(-0.015), 10)
   })
 })

@@ -4,13 +4,15 @@ import { Provider } from 'effector-react'
 import type { PropsWithChildren } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import { GRID_PRESETS, PANZOOM_WHEEL_SENSITIVITY } from '../constants'
+import { VIEWPORT_WHEEL_SENSITIVITY } from '../constants'
 import {
-  $panZoomState,
-  gridInteractionModeSelected,
+  $viewport,
+  interactionModeSelectedEvent,
 } from '../model'
-import type { PanZoomConfig } from '../types'
+import type { ViewportConfig } from '../types'
 import { useViewport } from './useViewport.hook'
+
+const expertConfig: ViewportConfig = { rows: 16, cols: 30 }
 
 type ResizeObserverCallbackRef = {
   callback: ResizeObserverCallback | null
@@ -124,7 +126,7 @@ describe('useViewport', () => {
   }
 
   const setup = (
-    config: PanZoomConfig = GRID_PRESETS.expert,
+    config: ViewportConfig = expertConfig,
     viewport = { width: 400, height: 300 }
   ) => {
     const scope = fork()
@@ -148,7 +150,7 @@ describe('useViewport', () => {
     mode: 'pan' | 'reveal' | 'flag'
   ): Promise<void> => {
     await act(async () => {
-      await allSettled(gridInteractionModeSelected, {
+      await allSettled(interactionModeSelectedEvent, {
         scope,
         params: mode,
       })
@@ -207,7 +209,7 @@ describe('useViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result } = renderHook(
-      () => useViewport(GRID_PRESETS.expert),
+      () => useViewport(expertConfig),
       { wrapper: Wrapper }
     )
 
@@ -216,20 +218,20 @@ describe('useViewport', () => {
     })
     emitResize(0, 0)
 
-    const zeroState = scope.getState($panZoomState)
+    const zeroState = scope.getState($viewport)
     expect(zeroState.config).toBeNull()
     expect(Number.isFinite(zeroState.camera.scale)).toBe(true)
 
     emitResize(400, 300)
 
-    const state = scope.getState($panZoomState)
-    expect(state.viewport).toEqual({ width: 400, height: 300 })
+    const state = scope.getState($viewport)
+    expect(state.view).toEqual({ width: 400, height: 300 })
     expect(observerRef.observe).toHaveBeenCalledTimes(1)
   })
 
   test('coalesces wheel events into one rAF update and preserves cursor anchor', () => {
     const { scope, element } = setup()
-    const initial = scope.getState($panZoomState).camera
+    const initial = scope.getState($viewport).camera
     const anchor = { x: 200, y: 150 }
     const scenePointBefore = {
       x: (anchor.x - initial.offset.x) / initial.scale,
@@ -259,10 +261,10 @@ describe('useViewport', () => {
       flushFrames()
     })
 
-    const camera = scope.getState($panZoomState).camera
+    const camera = scope.getState($viewport).camera
     expectClose(
       camera.scale,
-      Math.exp(50 * PANZOOM_WHEEL_SENSITIVITY)
+      Math.exp(50 * VIEWPORT_WHEEL_SENSITIVITY)
     )
     const scenePointAfter = {
       x: (anchor.x - camera.offset.x) / camera.scale,
@@ -274,7 +276,7 @@ describe('useViewport', () => {
 
   test('leaves ctrl and meta wheel untouched in reveal but handles it in pan', async () => {
     const { scope, element } = setup()
-    const initialScale = scope.getState($panZoomState).camera.scale
+    const initialScale = scope.getState($viewport).camera.scale
     await selectMode(scope, 'reveal')
 
     let revealEvent: WheelEvent
@@ -307,7 +309,7 @@ describe('useViewport', () => {
     act(() => {
       flushFrames()
     })
-    expect(scope.getState($panZoomState).camera.scale).toBeGreaterThan(
+    expect(scope.getState($viewport).camera.scale).toBeGreaterThan(
       initialScale
     )
   })
@@ -318,15 +320,15 @@ describe('useViewport', () => {
       () =>
         ({
           getPropertyValue: (property: string) =>
-            property === '--panzoom-cell-min-size' ||
-            property === '--panzoom-cell-max-size'
+            property === '--viewport-cell-min-size' ||
+            property === '--viewport-cell-max-size'
               ? '40px'
               : '',
         }) as CSSStyleDeclaration
     )
     const { scope, element } = setup()
 
-    expect(scope.getState($panZoomState).limits).toEqual({
+    expect(scope.getState($viewport).limits).toEqual({
       minScale: 1,
       maxScale: 1,
       initialScale: 1,
@@ -374,7 +376,7 @@ describe('useViewport', () => {
     })
     expect(wheelEvent!.defaultPrevented).toBe(false)
     expect(requestAnimationFrameMock).not.toHaveBeenCalled()
-    expect(scope.getState($panZoomState).camera.scale).toBe(1)
+    expect(scope.getState($viewport).camera.scale).toBe(1)
   })
 
   test('reads lg cell limits from computed styles and limits zoom to 24px cells', () => {
@@ -383,16 +385,16 @@ describe('useViewport', () => {
       () =>
         ({
           getPropertyValue: (property: string) =>
-            property === '--panzoom-cell-min-size'
+            property === '--viewport-cell-min-size'
               ? '24px'
-              : property === '--panzoom-cell-max-size'
+              : property === '--viewport-cell-max-size'
                 ? '40px'
                 : '',
         }) as CSSStyleDeclaration
     )
     const { scope, element } = setup()
 
-    expect(scope.getState($panZoomState).limits).toEqual({
+    expect(scope.getState($viewport).limits).toEqual({
       minScale: 0.6,
       maxScale: 1,
       initialScale: 1,
@@ -406,7 +408,7 @@ describe('useViewport', () => {
       })
       flushFrames()
     })
-    expect(scope.getState($panZoomState).camera.scale).toBe(1)
+    expect(scope.getState($viewport).camera.scale).toBe(1)
 
     act(() => {
       dispatchWheel(element, {
@@ -416,12 +418,12 @@ describe('useViewport', () => {
       })
       flushFrames()
     })
-    expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(0.6, 10)
+    expect(scope.getState($viewport).camera.scale).toBeCloseTo(0.6, 10)
   })
 
   test('does not pan on pointer drag in reveal or flag modes', async () => {
     const { scope, element } = setup()
-    const initialCamera = scope.getState($panZoomState).camera
+    const initialCamera = scope.getState($viewport).camera
 
     await selectMode(scope, 'reveal')
     act(() => {
@@ -444,7 +446,7 @@ describe('useViewport', () => {
     })
 
     expect(requestAnimationFrameMock).not.toHaveBeenCalled()
-    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
+    expect(scope.getState($viewport).camera).toEqual(initialCamera)
 
     await selectMode(scope, 'flag')
     act(() => {
@@ -467,12 +469,12 @@ describe('useViewport', () => {
     })
 
     expect(requestAnimationFrameMock).not.toHaveBeenCalled()
-    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
+    expect(scope.getState($viewport).camera).toEqual(initialCamera)
   })
 
   test('pans in pan mode with pointer capture and one rAF update per frame', async () => {
     const { scope, result, element } = setup()
-    const initialCamera = scope.getState($panZoomState).camera
+    const initialCamera = scope.getState($viewport).camera
     await selectMode(scope, 'pan')
 
     act(() => {
@@ -508,7 +510,7 @@ describe('useViewport', () => {
       })
     })
 
-    const camera = scope.getState($panZoomState).camera
+    const camera = scope.getState($viewport).camera
     expectClose(camera.offset.x, initialCamera.offset.x - 60)
     expectClose(camera.offset.y, initialCamera.offset.y - 20)
     expect(releasePointerCaptureSpy).toHaveBeenCalledWith(1)
@@ -517,7 +519,7 @@ describe('useViewport', () => {
 
   test('pinch scales around the initial centroid without two-finger pan', async () => {
     const { scope, element } = setup()
-    const initialCamera = scope.getState($panZoomState).camera
+    const initialCamera = scope.getState($viewport).camera
     const anchor = { x: 150, y: 100 }
     const scenePointBefore = {
       x: (anchor.x - initialCamera.offset.x) / initialCamera.scale,
@@ -552,7 +554,7 @@ describe('useViewport', () => {
       flushFrames()
     })
 
-    const camera = scope.getState($panZoomState).camera
+    const camera = scope.getState($viewport).camera
     expect(camera.scale).toBeGreaterThan(initialCamera.scale)
     const scenePointAfter = {
       x: (anchor.x - camera.offset.x) / camera.scale,
@@ -561,7 +563,7 @@ describe('useViewport', () => {
     expectClose(scenePointAfter.x, scenePointBefore.x)
     expectClose(scenePointAfter.y, scenePointBefore.y)
 
-    const cameraAfterPinch = scope.getState($panZoomState).camera
+    const cameraAfterPinch = scope.getState($viewport).camera
     act(() => {
       dispatchPointer(element, 'pointerup', {
         pointerId: 2,
@@ -575,7 +577,7 @@ describe('useViewport', () => {
       })
       flushFrames()
     })
-    expect(scope.getState($panZoomState).camera).toEqual(cameraAfterPinch)
+    expect(scope.getState($viewport).camera).toEqual(cameraAfterPinch)
 
     act(() => {
       dispatchPointer(element, 'pointerup', {
@@ -596,14 +598,14 @@ describe('useViewport', () => {
       })
       flushFrames()
     })
-    expect(scope.getState($panZoomState).camera.offset.x).not.toBe(
+    expect(scope.getState($viewport).camera.offset.x).not.toBe(
       cameraAfterPinch.offset.x
     )
   })
 
   test('ignores centroid movement during pinch and waits for positive start distance', async () => {
     const { scope, element } = setup()
-    const initialCamera = scope.getState($panZoomState).camera
+    const initialCamera = scope.getState($viewport).camera
     await selectMode(scope, 'pan')
 
     act(() => {
@@ -629,7 +631,7 @@ describe('useViewport', () => {
     })
 
     expect(requestAnimationFrameMock).not.toHaveBeenCalled()
-    const cameraAfterZeroDistance = scope.getState($panZoomState).camera
+    const cameraAfterZeroDistance = scope.getState($viewport).camera
     expect(Number.isFinite(cameraAfterZeroDistance.scale)).toBe(true)
 
     act(() => {
@@ -648,12 +650,12 @@ describe('useViewport', () => {
       flushFrames()
     })
 
-    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
+    expect(scope.getState($viewport).camera).toEqual(initialCamera)
   })
 
   test('cancels gesture updates and suppresses click on pointercancel', async () => {
     const { scope, element } = setup()
-    const initialCamera = scope.getState($panZoomState).camera
+    const initialCamera = scope.getState($viewport).camera
     const button = document.createElement('button')
     const clickSpy = vi.fn()
     button.addEventListener('click', clickSpy)
@@ -684,7 +686,7 @@ describe('useViewport', () => {
       flushFrames()
       button.click()
     })
-    expect(scope.getState($panZoomState).camera).toEqual(initialCamera)
+    expect(scope.getState($viewport).camera).toEqual(initialCamera)
     expect(clickSpy).not.toHaveBeenCalled()
   })
 
@@ -765,7 +767,7 @@ describe('useViewport', () => {
 
     expect(observerRef.disconnect).toHaveBeenCalledTimes(1)
     expect(releasePointerCaptureSpy).toHaveBeenCalledWith(1)
-    expect(scope.getState($panZoomState).config).toBeNull()
+    expect(scope.getState($viewport).config).toBeNull()
     const callsBeforeWheel = requestAnimationFrameMock.mock.calls.length
     act(() => {
       dispatchWheel(element, { deltaY: -100, clientX: 100, clientY: 100 })

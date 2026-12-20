@@ -2,30 +2,42 @@ import { useUnit } from 'effector-react'
 import { useCallback } from 'react'
 import { PlayArea } from '@widgets'
 import {
-  GRID_DEFAULT_DIFFICULTY,
-  generateGridFx,
-  isGridDifficulty,
+  GAME_DEFAULT_DIFFICULTY,
+  cellFlagRequestedEvent,
+  cellRevealRequestedEvent,
+  isGameDifficulty,
 } from '@entities'
 import type { Position } from '@entities'
 import { useParams } from '@shared'
 import type { GameRouteParams } from '@shared'
-import { getGridGenerationOptions } from './helpers'
 
 export const GamePage: FC<object> = () => {
   const routeParams = useParams<GameRouteParams>()
-  const difficulty = isGridDifficulty(routeParams.difficulty)
+  const difficulty = isGameDifficulty(routeParams.difficulty)
     ? routeParams.difficulty
-    : GRID_DEFAULT_DIFFICULTY
-  const generateGrid = useUnit(generateGridFx)
+    : GAME_DEFAULT_DIFFICULTY
+  const requestCellReveal = useUnit(cellRevealRequestedEvent)
+  const requestCellFlag = useUnit(cellFlagRequestedEvent)
 
   const handleCellClick = useCallback(
-    (firstClick: Position) => {
-      void generateGrid(getGridGenerationOptions(difficulty, firstClick))
+    (position: Position) => {
+      requestCellReveal(position)
     },
-    [difficulty, generateGrid]
+    [requestCellReveal]
+  )
+
+  const handleCellFlag = useCallback(
+    (position: Position) => {
+      requestCellFlag(position)
+    },
+    [requestCellFlag]
   )
 
   return (
-    <PlayArea difficulty={difficulty} onCellClick={handleCellClick} />
+    <PlayArea
+      difficulty={difficulty}
+      onCellClick={handleCellClick}
+      onCellFlag={handleCellFlag}
+    />
   )
 }

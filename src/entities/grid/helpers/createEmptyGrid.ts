@@ -10,5 +10,6 @@ export const createEmptyGrid = ({
       position: { col, row },
       anomaly: false,
       adjacentAnomalies: 0,
+      state: 'closed',
     }))
   )

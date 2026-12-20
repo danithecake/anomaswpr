@@ -6,7 +6,7 @@ theme `anomaswpr/default`).
 
 ## Navigation
 
-Panzoom (pan and zoom with on-screen controls) is the only navigation model
+Viewport (pan and zoom with on-screen controls) is the only navigation model
 for the game field. The interaction mode starts in "Pan", so clicking a cell
 does not perform an action until the player explicitly selects "Reveal" or
 "Flag".
@@ -27,9 +27,11 @@ does not perform an action until the player explicitly selects "Reveal" or
   layouts.
 - Text and borders use `#292524` on `#FAFAF9`. Minimum touch targets are
   `40×96px` / `96×40px`.
-- No state is communicated by color alone (current cells are empty; future
-  cell states must add glyphs).
-- In panzoom navigation, `scale < 1` is an overview scale: only panning is
+- No state is communicated by color alone: cell states are distinguished by
+  fill/background, the numbers on opened cells, and the cell's `aria-label`
+  (flagged and anomaly cells are intentionally rendered without glyphs —
+  see «Состояния интерактивных элементов»).
+- In viewport navigation, `scale < 1` is an overview scale: only panning is
   allowed, while reveal and flag actions are blocked until the player zooms
   back to `scale >= 1` and explicitly selects an action mode again.
 
@@ -126,18 +128,18 @@ The project uses the cell sizes implemented in code
 (`src/entities/grid/constants.ts`, `src/app/index.css`):
 
 ```text
-PANZOOM_CELL_VISIBLE_BASE = 40px
-PANZOOM_CELL_OUTER_BASE = 40 + 2 × 2 = 44px
-PANZOOM_CELL_VISIBLE_MIN = 24px
-PANZOOM_CELL_VISIBLE_MAX = 64px
-PANZOOM_MIN_SCALE = 24 / 40 = 0.6
-PANZOOM_MAX_SCALE = 64 / 40 = 1.6
-PANZOOM_ZOOM_STEP = 1.25
-PANZOOM_SCENE_MARGIN = 48px
+VIEWPORT_CELL_VISIBLE_BASE = 40px
+VIEWPORT_CELL_OUTER_BASE = 40 + 2 × 2 = 44px
+VIEWPORT_CELL_VISIBLE_MIN = 24px
+VIEWPORT_CELL_VISIBLE_MAX = 64px
+VIEWPORT_MIN_SCALE = 24 / 40 = 0.6
+VIEWPORT_MAX_SCALE = 64 / 40 = 1.6
+VIEWPORT_ZOOM_STEP = 1.25
+VIEWPORT_SCENE_MARGIN = 48px
 ```
 
 Responsive limits are set through CSS variables
-`--panzoom-cell-min-size` and `--panzoom-cell-max-size` in `src/app/index.css`;
+`--viewport-cell-min-size` and `--viewport-cell-max-size` in `src/app/index.css`;
 see the breakpoint table below.
 
 Geometry constants used in code:
@@ -150,10 +152,49 @@ CELL_BOX: outer gap 2px, inner gap 1px, border 1px
 Cell hover visual scale uses `motion.cell.hover.scale = 0.96`
 (`hoverSize = visible × 0.96`).
 
+## Состояния интерактивных элементов
+
+Карта цветов для клеток игрового поля и кнопок режимов взаимодействия
+(FR-019 / FR-020, Clarifications Session 2026-12-18). Используются только
+существующие токены `anomaswpr/base`; новые токены и hex-значения не
+вводятся.
+
+### Клетки
+
+| Состояние | Фон / заливка | Граница | Контент | Токены | Примечание |
+| --- | --- | --- | --- | --- | --- |
+| `closed` | прозрачный (`none`) | `color.border.default` | — | `color.fill.transparent`, `color.border.default` | состояние по умолчанию |
+| `closed` hover | `color.bg.subtle` | `color.border.default` | — | `color.bg.subtle` | фон при наведении |
+| `opened` | `color.bg.subtle` | `color.bg.subtle` | число 1–8 — `color.text.primary`; при 0 число не показывается | `color.bg.subtle`, `color.text.primary` | числа 1–8 единым цветом; без hover-анимаций |
+| `flagged` | `color.rose.600` (Accent) | `color.border.default` | без иконки | `color.rose.600`, `color.border.default` | без hover-анимаций; состояние доступно через `aria-label` |
+| аномалия (`opened` после поражения) | `color.text.primary` (`--text-primary` из TailwindCSS, `#292524`) | `color.border.default` (как у обычной клетки) | без иконки | `color.text.primary`, `color.border.default` | заменяет прежнее правило акцентного цвета аномалии (спека 001, FR-011) |
+
+В коде фон клеток задаётся утилитами `.bg-subtle` (токен
+`color.bg.subtle`) и `.bg-text-primary` (фон `color.text.primary` для
+клетки-аномалии).
+
+### Кнопки режимов взаимодействия
+
+| Состояние режима | Фон | Граница | Дополнительно | Токены |
+| --- | --- | --- | --- | --- |
+| активный | `color.bg.subtle` | `color.border.default` | — | `color.bg.subtle`, `color.border.default` |
+| неактивный | прозрачный | — | — | `color.fill.transparent` |
+| заблокирован после конца игры | как у активного / неактивного | как у активного / неактивного | `opacity 50%`, клики не обрабатываются | без новых токенов |
+
+Режим «Панорама» (Pan) остаётся доступным после окончания партии
+(победы или поражения) и не блокируется.
+
+### Доступность состояний
+
+Состояния различаются числами открытых клеток, видимой блокировкой
+кнопок (`disabled`, `opacity 50%`) и `aria-label` клетки (например,
+`Cell <row>:<col>, <state>[, <содержимое>]`). Новые токены для этих
+состояний не добавлялись.
+
 ## Responsive Breakpoints and Cell Scaling
 
-Runtime panzoom profiles are defined through TailwindCSS breakpoints using the
-CSS variables `--panzoom-cell-min-size` / `--panzoom-cell-max-size`. The base
+Runtime viewport profiles are defined through TailwindCSS breakpoints using the
+CSS variables `--viewport-cell-min-size` / `--viewport-cell-max-size`. The base
 visible cell size is `40px` (`outer 44px`), and `scale = cellSize / 40px`.
 
 | TailwindCSS breakpoint | Min cell size (visible / outer) | Max cell size (visible / outer) | Scale settings |

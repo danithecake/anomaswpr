@@ -3,24 +3,25 @@
 
 :root {
   --bg-primary: var(--color-stone-50);
+  --bg-subtle: var(--color-stone-100);
   --text-primary: var(--color-stone-800);
   --border-color-primary: currentColor;
   --color-accent: theme('colors.rose.600');
-  --panzoom-cell-min-size: 24px;
-  --panzoom-cell-max-size: 64px;
+  --viewport-cell-min-size: 24px;
+  --viewport-cell-max-size: 64px;
 }
 
 @media (width >= theme(--breakpoint-lg)) {
   :root {
-    --panzoom-cell-min-size: 24px;
-    --panzoom-cell-max-size: 40px;
+    --viewport-cell-min-size: 24px;
+    --viewport-cell-max-size: 40px;
   }
 }
 
 @media (width >= theme(--breakpoint-xl)) {
   :root {
-    --panzoom-cell-min-size: 40px;
-    --panzoom-cell-max-size: 40px;
+    --viewport-cell-min-size: 40px;
+    --viewport-cell-max-size: 40px;
   }
 }
 
@@ -39,6 +40,14 @@ body {
 
 .bg-primary {
   background-color: var(--bg-primary);
+}
+
+.bg-subtle {
+  background-color: var(--bg-subtle);
+}
+
+.bg-text-primary {
+  background-color: var(--text-primary);
 }
 
 .text-primary {
