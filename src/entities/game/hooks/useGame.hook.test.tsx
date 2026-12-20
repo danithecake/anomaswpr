@@ -4,22 +4,19 @@ import { Provider } from 'effector-react'
 import type { PropsWithChildren } from 'react'
 import { describe, expect, test } from 'vitest'
 import {
-  GRID_PRESETS,
-  VIEWPORT_CELL_VISIBLE_BASE,
-  VIEWPORT_CELL_VISIBLE_MAX,
-  VIEWPORT_CELL_VISIBLE_MIN,
-} from '../constants'
-import { createEmptyGrid } from '../helpers'
-import {
-  $gameStatus,
   $grid,
   $gridGenerated,
   $viewport,
-  cellRevealRequestedEvent,
+  createEmptyGrid,
   viewportUpdatedEvent,
-} from '../model'
-import type { GridMatrix, Position } from '../types'
-import { useGrid } from './useGrid.hook'
+} from '@entities/grid/@x/game'
+import type {
+  GridMatrix,
+  Position,
+} from '@entities/grid/@x/game'
+import { GRID_PRESETS } from '../constants'
+import { $gameStatus, cellRevealRequestedEvent } from '../model'
+import { useGame } from './useGame.hook'
 
 const createWrapper = (scope: ReturnType<typeof fork>) => {
   const Wrapper = ({ children }: PropsWithChildren) => (
@@ -37,7 +34,7 @@ const createAnomalyGrid = (anomaly: Position): GridMatrix => {
   return grid
 }
 
-describe('useGrid', () => {
+describe('useGame', () => {
   test('applies zoom buttons around the viewport center and enforces overview gating', async () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
@@ -48,13 +45,13 @@ describe('useGrid', () => {
         view: { width: 400, height: 300 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
-          maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
+          minCellSize: 24,
+          maxCellSize: 64,
         },
       },
     })
 
-    const { result } = renderHook(() => useGrid(), { wrapper })
+    const { result } = renderHook(() => useGame(), { wrapper })
 
     expect(result.current.mode).toBe('pan')
     expect(result.current.isOverview).toBe(false)
@@ -103,13 +100,13 @@ describe('useGrid', () => {
         view: { width: 400, height: 300 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
-          maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
+          minCellSize: 24,
+          maxCellSize: 64,
         },
       },
     })
 
-    const { result } = renderHook(() => useGrid(), { wrapper })
+    const { result } = renderHook(() => useGame(), { wrapper })
     const initialCamera = result.current.camera
 
     act(() => {
@@ -136,13 +133,13 @@ describe('useGrid', () => {
         view: { width: 1280, height: 800 },
         config: GRID_PRESETS.expert,
         cellSizeLimits: {
-          minCellSize: VIEWPORT_CELL_VISIBLE_BASE,
-          maxCellSize: VIEWPORT_CELL_VISIBLE_BASE,
+          minCellSize: 40,
+          maxCellSize: 40,
         },
       },
     })
 
-    const { result } = renderHook(() => useGrid(), { wrapper })
+    const { result } = renderHook(() => useGame(), { wrapper })
 
     expect(result.current.isZoomEnabled).toBe(false)
     expect(result.current.limits).toEqual({
@@ -162,7 +159,7 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    const { result } = renderHook(() => useGrid(), { wrapper })
+    const { result } = renderHook(() => useGame(), { wrapper })
 
     expect(result.current.gameStatus).toBe('playing')
   })
@@ -179,7 +176,7 @@ describe('useGrid', () => {
     })
     const wrapper = createWrapper(scope)
 
-    const { result } = renderHook(() => useGrid(), { wrapper })
+    const { result } = renderHook(() => useGame(), { wrapper })
 
     expect(result.current.gameStatus).toBe('playing')
 

@@ -1,0 +1,1 @@
+export { isGameDifficulty } from './isGameDifficulty'

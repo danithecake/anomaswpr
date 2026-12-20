@@ -1,7 +1,6 @@
 import { allSettled, fork } from 'effector'
 import { describe, expect, test } from 'vitest'
 import {
-  GRID_PRESETS,
   VIEWPORT_CELL_VISIBLE_BASE,
   VIEWPORT_CELL_VISIBLE_MAX,
   VIEWPORT_CELL_VISIBLE_MIN,
@@ -19,7 +18,7 @@ import type {
 } from '../types'
 import {
   $viewport,
-  gridInteractionModeSelectedEvent,
+  interactionModeSelectedEvent,
   panRequestedEvent,
   viewportResetRequestedEvent,
   viewportSessionStartedEvent,
@@ -27,8 +26,8 @@ import {
   zoomRequestedEvent,
 } from './viewport.model'
 
-const expert = GRID_PRESETS.expert
-const beginner = GRID_PRESETS.beginner
+const expert: ViewportConfig = { rows: 16, cols: 30 }
+const beginner: ViewportConfig = { rows: 9, cols: 9 }
 
 const defaultCellLimits: ViewportCellSizeLimits = {
   minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
@@ -184,7 +183,7 @@ describe('viewport model initialization', () => {
 
     await initialize(scope, expert)
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'pan',
     })
@@ -221,13 +220,13 @@ describe('viewport model interaction mode', () => {
     expect(overview.camera.scale).toBeLessThan(1)
     expect(overview.mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
     expect(scope.getState($viewport).mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'flag',
     })
@@ -244,7 +243,7 @@ describe('viewport model interaction mode', () => {
     expect(scope.getState($viewport).camera.scale).toBeCloseTo(1, 10)
     expect(scope.getState($viewport).mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
@@ -255,7 +254,7 @@ describe('viewport model interaction mode', () => {
     const scope = fork()
 
     await initialize(scope, expert)
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'flag',
     })
@@ -282,7 +281,7 @@ describe('viewport model interaction mode', () => {
     const scope = fork()
 
     await initialize(scope, expert, { width: 400, height: 300 })
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
@@ -319,7 +318,7 @@ describe('viewport model camera operations', () => {
     await initialize(scope, expert)
     const initial = scope.getState($viewport).camera
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
@@ -330,7 +329,7 @@ describe('viewport model camera operations', () => {
 
     expect(scope.getState($viewport).camera).toEqual(initial)
 
-    await allSettled(gridInteractionModeSelectedEvent, {
+    await allSettled(interactionModeSelectedEvent, {
       scope,
       params: 'pan',
     })

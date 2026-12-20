@@ -1,29 +1,28 @@
 import { useUnit } from 'effector-react'
 import { useCallback } from 'react'
-import { VIEWPORT_ZOOM_STEP } from '../constants'
 import {
-  $gameStatus,
   $viewport,
-  gridInteractionModeSelectedEvent,
+  interactionModeSelectedEvent,
   panRequestedEvent,
+  VIEWPORT_ZOOM_STEP,
   viewportResetRequestedEvent,
   zoomRequestedEvent,
-} from '../model'
+} from '@entities/grid/@x/game'
 import type {
   Camera,
-  GameStatus,
-  GridInteractionMode,
-  ViewportLimits,
   Point,
   Size,
-} from '../types'
+  ViewportLimits,
+} from '@entities/grid/@x/game'
+import { $gameStatus } from '../model'
+import type { GameInteractionMode, GameStatus } from '../types'
 
-export type Grid = {
+export type Game = {
   view: Size
   scene: Size
   limits: ViewportLimits
   camera: Camera
-  mode: GridInteractionMode
+  mode: GameInteractionMode
   isOverview: boolean
   canInteractWithCells: boolean
   isZoomEnabled: boolean
@@ -33,16 +32,16 @@ export type Grid = {
   zoomIn: () => void
   zoomOut: () => void
   reset: () => void
-  setInteractionMode: (mode: GridInteractionMode) => void
+  setInteractionMode: (mode: GameInteractionMode) => void
 }
 
-export const useGrid = (): Grid => {
+export const useGame = (): Game => {
   const state = useUnit($viewport)
   const gameStatus = useUnit($gameStatus)
   const pan = useUnit(panRequestedEvent)
   const zoomAtRequested = useUnit(zoomRequestedEvent)
   const reset = useUnit(viewportResetRequestedEvent)
-  const selectInteractionMode = useUnit(gridInteractionModeSelectedEvent)
+  const selectInteractionMode = useUnit(interactionModeSelectedEvent)
 
   const zoomAt = useCallback(
     (scale: number, anchor: Point) => {
@@ -79,7 +78,7 @@ export const useGrid = (): Grid => {
     state.view.height,
   ])
   const setInteractionMode = useCallback(
-    (mode: GridInteractionMode) => {
+    (mode: GameInteractionMode) => {
       selectInteractionMode(mode)
     },
     [selectInteractionMode]

@@ -1,16 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Grid } from '@entities'
-import { useGrid } from '@entities'
+import type { Game } from '@entities'
+import { useGame } from '@entities'
 import { ViewportControls } from './ViewportControls'
 
 vi.mock('@entities', () => ({
-  useGrid: vi.fn(),
+  useGame: vi.fn(),
 }))
 
-const mockedUseGrid = vi.mocked(useGrid)
+const mockedUseGame = vi.mocked(useGame)
 
-const createGrid = (overrides: Partial<Grid> = {}): Grid => ({
+const createGame = (overrides: Partial<Game> = {}): Game => ({
   view: { width: 400, height: 300 },
   scene: { width: 1342, height: 726 },
   limits: { minScale: 0.5, maxScale: 76 / 44, initialScale: 1 },
@@ -31,7 +31,7 @@ const createGrid = (overrides: Partial<Grid> = {}): Grid => ({
 
 describe('ViewportControls', () => {
   beforeEach(() => {
-    mockedUseGrid.mockReturnValue(createGrid())
+    mockedUseGame.mockReturnValue(createGame())
   })
 
   test('renders zoom controls in a pointer-events row', () => {
@@ -47,22 +47,22 @@ describe('ViewportControls', () => {
   })
 
   test('invokes zoom and reset actions', () => {
-    const grid = createGrid()
-    mockedUseGrid.mockReturnValue(grid)
+    const game = createGame()
+    mockedUseGame.mockReturnValue(game)
     render(<ViewportControls />)
 
     fireEvent.click(screen.getByRole('button', { name: '+' }))
     fireEvent.click(screen.getByRole('button', { name: '−' }))
     fireEvent.click(screen.getByRole('button', { name: 'R' }))
 
-    expect(grid.zoomIn).toHaveBeenCalledTimes(1)
-    expect(grid.zoomOut).toHaveBeenCalledTimes(1)
-    expect(grid.reset).toHaveBeenCalledTimes(1)
+    expect(game.zoomIn).toHaveBeenCalledTimes(1)
+    expect(game.zoomOut).toHaveBeenCalledTimes(1)
+    expect(game.reset).toHaveBeenCalledTimes(1)
   })
 
   test('hides zoom buttons when scaling is unavailable on xl screens', () => {
-    mockedUseGrid.mockReturnValue(
-      createGrid({
+    mockedUseGame.mockReturnValue(
+      createGame({
         isZoomEnabled: false,
         limits: { minScale: 1, maxScale: 1, initialScale: 1 },
       })
@@ -79,8 +79,8 @@ describe('ViewportControls', () => {
   })
 
   test('keeps zoom buttons available with lg 24px to 40px limits', () => {
-    mockedUseGrid.mockReturnValue(
-      createGrid({
+    mockedUseGame.mockReturnValue(
+      createGame({
         isZoomEnabled: true,
         limits: { minScale: 0.6, maxScale: 1, initialScale: 1 },
       })

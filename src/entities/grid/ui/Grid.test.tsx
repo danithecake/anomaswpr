@@ -9,17 +9,19 @@ import { allSettled, fork } from 'effector'
 import { Provider } from 'effector-react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { GRID_PRESETS } from '../constants'
 import { createEmptyGrid } from '../helpers'
 import {
   $grid,
-  gridInteractionModeSelectedEvent,
   initGridFx,
+  interactionModeSelectedEvent,
   zoomRequestedEvent,
 } from '../model'
-import type { GridDifficulty } from '../types'
+import type { GridPreset } from '../types'
 import { Grid } from './Grid'
 import cssModule from './Grid.module.css'
+
+const beginnerPreset: GridPreset = { rows: 9, cols: 9, anomalies: 10 }
+const expertPreset: GridPreset = { rows: 16, cols: 30, anomalies: 99 }
 
 const buildRect = (width: number, height: number): DOMRect => ({
   x: 0,
@@ -44,7 +46,7 @@ describe('Grid lifecycle', () => {
     )
   })
 
-  const renderGrid = async (difficulty: GridDifficulty) => {
+  const renderGrid = async (preset: GridPreset) => {
     let initCalls = 0
     const scope = fork({
       handlers: [
@@ -58,7 +60,7 @@ describe('Grid lifecycle', () => {
       ],
     })
     const props = {
-      difficulty,
+      preset,
       onCellClick: vi.fn(),
     }
     const view = render(
@@ -79,14 +81,14 @@ describe('Grid lifecycle', () => {
     }
   }
 
-  test('does not reinitialize grid when rerendered with the same difficulty', async () => {
+  test('does not reinitialize grid when rerendered with the same preset', async () => {
     const { rerender, scope, props, getInitCalls } = await renderGrid(
-      'beginner'
+      beginnerPreset
     )
 
     const initialGrid = scope.getState($grid)
     expect(getInitCalls()).toBe(1)
-    expect(initialGrid).toHaveLength(GRID_PRESETS.beginner.rows)
+    expect(initialGrid).toHaveLength(beginnerPreset.rows)
 
     rerender(
       <Provider value={scope}>
@@ -100,15 +102,15 @@ describe('Grid lifecycle', () => {
     expect(scope.getState($grid)).toBe(initialGrid)
   })
 
-  test('reinitializes grid when difficulty changes', async () => {
+  test('reinitializes grid when preset changes', async () => {
     const { rerender, scope, props, getInitCalls } = await renderGrid(
-      'beginner'
+      beginnerPreset
     )
     const initialGrid = scope.getState($grid)
 
     rerender(
       <Provider value={scope}>
-        <Grid {...props} difficulty="expert" />
+        <Grid {...props} preset={expertPreset} />
       </Provider>
     )
 
@@ -116,8 +118,8 @@ describe('Grid lifecycle', () => {
       expect(getInitCalls()).toBe(2)
     })
     expect(scope.getState($grid)).not.toBe(initialGrid)
-    expect(scope.getState($grid)).toHaveLength(GRID_PRESETS.expert.rows)
-    expect(scope.getState($grid)[0]).toHaveLength(GRID_PRESETS.expert.cols)
+    expect(scope.getState($grid)).toHaveLength(expertPreset.rows)
+    expect(scope.getState($grid)[0]).toHaveLength(expertPreset.cols)
   })
 })
 
@@ -139,11 +141,10 @@ describe('Grid viewport rendering and interaction', () => {
     )
   })
 
-  const renderGrid = async (difficulty: GridDifficulty) => {
+  const renderGrid = async (preset: GridPreset) => {
     const scope = fork()
     const onCellClick = vi.fn()
     const onCellFlag = vi.fn()
-    const preset = GRID_PRESETS[difficulty]
 
     const Wrapper = ({ children }: PropsWithChildren) => (
       <Provider value={scope}>{children}</Provider>
@@ -151,7 +152,7 @@ describe('Grid viewport rendering and interaction', () => {
     const view = render(
       <Wrapper>
         <Grid
-          difficulty={difficulty}
+          preset={preset}
           onCellClick={onCellClick}
           onCellFlag={onCellFlag}
         />
@@ -183,7 +184,7 @@ describe('Grid viewport rendering and interaction', () => {
     mode: 'pan' | 'reveal' | 'flag'
   ): Promise<void> => {
     await act(async () => {
-      await allSettled(gridInteractionModeSelectedEvent, {
+      await allSettled(interactionModeSelectedEvent, {
         scope,
         params: mode,
       })
@@ -191,8 +192,8 @@ describe('Grid viewport rendering and interaction', () => {
   }
 
   test('renders the full HTML board inside a transformed scene with the float layer', async () => {
-    const preset = GRID_PRESETS.expert
-    const { container } = await renderGrid('expert')
+    const preset = expertPreset
+    const { container } = await renderGrid(expertPreset)
 
     const cells = screen.getAllByRole('button', { name: /^Cell / })
     expect(cells).toHaveLength(preset.rows * preset.cols)
@@ -213,7 +214,7 @@ describe('Grid viewport rendering and interaction', () => {
   })
 
   test('toggles pan mode classes and camera transform updates', async () => {
-    const { container, scope } = await renderGrid('expert')
+    const { container, scope } = await renderGrid(expertPreset)
     const viewport = container.querySelector(`.${cssModule.viewport}`)
 
     await selectMode(scope, 'reveal')
@@ -238,7 +239,7 @@ describe('Grid viewport rendering and interaction', () => {
   })
 
   test('gates cell callbacks by interaction mode and overview scale', async () => {
-    const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
+    const { scope, onCellClick, onCellFlag } = await renderGrid(beginnerPreset)
     const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
 
     fireEvent.click(cell)
@@ -275,7 +276,7 @@ describe('Grid viewport rendering and interaction', () => {
   })
 
   test('routes reveal clicks to onCellClick and ignores clicks in pan mode', async () => {
-    const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
+    const { scope, onCellClick, onCellFlag } = await renderGrid(beginnerPreset)
     const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
 
     fireEvent.click(cell)
@@ -289,7 +290,7 @@ describe('Grid viewport rendering and interaction', () => {
   })
 
   test('routes flag clicks to onCellFlag without calling onCellClick', async () => {
-    const { scope, onCellClick, onCellFlag } = await renderGrid('beginner')
+    const { scope, onCellClick, onCellFlag } = await renderGrid(beginnerPreset)
     const cell = screen.getByRole('button', { name: /^Cell 0:0,/ })
 
     await selectMode(scope, 'flag')
@@ -305,7 +306,7 @@ describe('Grid viewport rendering and interaction', () => {
   })
 
   test('suppresses synthetic click after pointercancel in pan mode', async () => {
-    const { container, scope, onCellClick } = await renderGrid('beginner')
+    const { container, scope, onCellClick } = await renderGrid(beginnerPreset)
     const viewport = container.querySelector(
       `.${cssModule.viewport}`
     ) as HTMLDivElement

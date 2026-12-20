@@ -1,22 +1,23 @@
-export { $grid, $gridGenerated, initFx as initGridFx, generateGridFx } from './grid.model'
 export {
-  $gameStatus,
-  $pendingFirstClick,
-  cellRevealRequestedEvent,
-  cellFlagRequestedEvent,
-} from './game.model'
+  $grid,
+  $gridConfig,
+  $gridGenerated,
+  initFx,
+  initFx as initGridFx,
+  generateGridFx,
+} from './grid.model'
 export {
   $viewport,
   $viewportCamera,
   $viewportLimits,
   $viewportView,
   $viewportScene,
-  $gridInteractionMode,
+  $viewportInteractionMode,
   viewportSessionStartedEvent,
   viewportUpdatedEvent,
   panRequestedEvent,
   zoomRequestedEvent,
   viewportResetRequestedEvent,
-  gridInteractionModeSelectedEvent,
+  interactionModeSelectedEvent,
 } from './viewport.model'
-export type { ViewportState } from './viewport.model'
+export type { ViewportMode, ViewportState } from './viewport.model'

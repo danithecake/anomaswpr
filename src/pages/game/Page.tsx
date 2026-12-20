@@ -2,10 +2,10 @@ import { useUnit } from 'effector-react'
 import { useCallback } from 'react'
 import { PlayArea } from '@widgets'
 import {
-  GRID_DEFAULT_DIFFICULTY,
+  GAME_DEFAULT_DIFFICULTY,
   cellFlagRequestedEvent,
   cellRevealRequestedEvent,
-  isGridDifficulty,
+  isGameDifficulty,
 } from '@entities'
 import type { Position } from '@entities'
 import { useParams } from '@shared'
@@ -13,9 +13,9 @@ import type { GameRouteParams } from '@shared'
 
 export const GamePage: FC<object> = () => {
   const routeParams = useParams<GameRouteParams>()
-  const difficulty = isGridDifficulty(routeParams.difficulty)
+  const difficulty = isGameDifficulty(routeParams.difficulty)
     ? routeParams.difficulty
-    : GRID_DEFAULT_DIFFICULTY
+    : GAME_DEFAULT_DIFFICULTY
   const requestCellReveal = useUnit(cellRevealRequestedEvent)
   const requestCellFlag = useUnit(cellFlagRequestedEvent)
 

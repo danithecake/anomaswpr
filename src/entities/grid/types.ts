@@ -41,8 +41,6 @@ export type WheelDeltaLike = {
 
 export type CellState = 'closed' | 'opened' | 'flagged'
 
-export type GameStatus = 'playing' | 'won' | 'lost'
-
 export type GridCell = {
   id: string
   position: Position
@@ -53,15 +51,13 @@ export type GridCell = {
 
 export type GridMatrix = GridCell[][]
 
-export type GridDifficulty = 'beginner' | 'intermediate' | 'expert'
-
-export type GridInteractionMode = 'pan' | 'reveal' | 'flag'
-
-export type GridConfig = {
+export type GridPreset = {
   rows: number // int
   cols: number // int
   anomalies: number // int
 }
+
+export type GridConfig = GridPreset
 
 export type RandomSource = () => number
 

@@ -2,31 +2,29 @@ import clsx from 'clsx'
 import { useUnit } from 'effector-react'
 import { useCallback, useEffect } from 'react'
 import {
-  GRID_PRESETS,
   VIEWPORT_CELL_OUTER_BASE,
   VIEWPORT_SCENE_MARGIN,
 } from '../constants'
-import { useGrid, useViewport } from '../hooks'
-import { $grid, initGridFx } from '../model'
-import type { GridDifficulty, Position } from '../types'
+import { useViewport } from '../hooks'
+import { $grid, $viewport, initGridFx } from '../model'
+import type { GridPreset, Position } from '../types'
 import cssModule from './Grid.module.css'
 import { GridBoard } from './GridBoard'
 
 type GridProps = {
-  difficulty: GridDifficulty
+  preset: GridPreset
   onCellClick: (position: Position) => void
   onCellFlag?: (position: Position) => void
 }
 
 export const Grid: FC<GridProps> = ({
-  difficulty,
+  preset,
   onCellClick,
   onCellFlag,
 }) => {
-  const preset = GRID_PRESETS[difficulty]
   const gridMatrix = useUnit($grid)
   const initGrid = useUnit(initGridFx)
-  const grid = useGrid()
+  const viewport = useUnit($viewport)
   const { containerRef, isPanning } = useViewport(preset)
 
   useEffect(() => {
@@ -35,38 +33,33 @@ export const Grid: FC<GridProps> = ({
 
   const handleCellClick = useCallback(
     (position: Position) => {
-      if (!grid.canInteractWithCells) {
+      if (viewport.camera.scale < 1) {
         return
       }
 
-      if (grid.mode === 'reveal') {
+      if (viewport.mode === 'reveal') {
         onCellClick(position)
         return
       }
 
-      if (grid.mode === 'flag') {
+      if (viewport.mode === 'flag') {
         onCellFlag?.(position)
       }
     },
-    [
-      grid.canInteractWithCells,
-      grid.mode,
-      onCellClick,
-      onCellFlag,
-    ]
+    [viewport.camera.scale, viewport.mode, onCellClick, onCellFlag]
   )
 
-  const transform = `translate3d(${grid.camera.offset.x}px, ${grid.camera.offset.y}px, 0) scale(${grid.camera.scale})`
+  const transform = `translate3d(${viewport.camera.offset.x}px, ${viewport.camera.offset.y}px, 0) scale(${viewport.camera.scale})`
 
   return (
     <div
       ref={containerRef}
       className={clsx(
         cssModule.viewport,
-        grid.mode === 'pan' && cssModule.viewportPan,
+        viewport.mode === 'pan' && cssModule.viewportPan,
         isPanning && cssModule.viewportPanning
       )}
-      data-interaction-mode={grid.mode}
+      data-interaction-mode={viewport.mode}
     >
       <div
         className={cssModule.scene}

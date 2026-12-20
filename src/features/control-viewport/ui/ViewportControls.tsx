@@ -1,18 +1,18 @@
-import { useGrid } from '@entities'
+import { useGame } from '@entities'
 import { Button } from '@shared'
 
 export const ViewportControls: FC = () => {
-  const grid = useGrid()
+  const game = useGame()
 
   return (
     <div className="pointer-events-auto flex gap-2">
-      {grid.isZoomEnabled && (
+      {game.isZoomEnabled && (
         <>
-          <Button label="+" onClick={grid.zoomIn} />
-          <Button label="−" onClick={grid.zoomOut} />
+          <Button label="+" onClick={game.zoomIn} />
+          <Button label="−" onClick={game.zoomOut} />
         </>
       )}
-      <Button label="R" onClick={grid.reset} />
+      <Button label="R" onClick={game.reset} />
     </div>
   )
 }

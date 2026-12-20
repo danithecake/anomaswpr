@@ -1,6 +1,6 @@
 import { allSettled, fork } from 'effector'
 import { describe, expect, test } from 'vitest'
-import { GRID_DEFAULT_DIFFICULTY, GRID_PRESETS } from '../constants'
+import type { GridPreset } from '../types'
 import {
   $grid,
   $gridConfig,
@@ -9,10 +9,16 @@ import {
   initFx,
 } from './grid.model'
 
+const presets = {
+  beginner: { rows: 9, cols: 9, anomalies: 10 },
+  intermediate: { rows: 16, cols: 16, anomalies: 40 },
+  expert: { rows: 16, cols: 30, anomalies: 99 },
+} as const satisfies Record<string, GridPreset>
+
 describe('initFx', () => {
   test('creates an empty grid of the requested preset without anomalies', async () => {
     const scope = fork()
-    const preset = GRID_PRESETS.expert
+    const preset = presets.expert
 
     await allSettled(initFx, { scope, params: preset })
 
@@ -33,17 +39,19 @@ describe('initFx', () => {
   test('writes the requested preset into $gridConfig', async () => {
     const scope = fork()
 
-    await allSettled(initFx, { scope, params: GRID_PRESETS.intermediate })
+    await allSettled(initFx, { scope, params: presets.intermediate })
 
-    expect(scope.getState($gridConfig)).toEqual(GRID_PRESETS.intermediate)
+    expect(scope.getState($gridConfig)).toEqual(presets.intermediate)
   })
 
-  test('starts $gridConfig from the default preset', () => {
+  test('starts $gridConfig from an empty config before initialization', () => {
     const scope = fork()
 
-    expect(scope.getState($gridConfig)).toEqual(
-      GRID_PRESETS[GRID_DEFAULT_DIFFICULTY]
-    )
+    expect(scope.getState($gridConfig)).toEqual({
+      rows: 0,
+      cols: 0,
+      anomalies: 0,
+    })
   })
 })
 
@@ -60,7 +68,7 @@ describe('$gridGenerated', () => {
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.beginner,
+        ...presets.beginner,
         firstClick: { row: 4, col: 4 },
       },
     })
@@ -74,11 +82,11 @@ describe('$gridGenerated', () => {
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.beginner,
+        ...presets.beginner,
         firstClick: { row: 4, col: 4 },
       },
     })
-    await allSettled(initFx, { scope, params: GRID_PRESETS.expert })
+    await allSettled(initFx, { scope, params: presets.expert })
 
     expect(scope.getState($gridGenerated)).toBe(false)
   })
@@ -91,17 +99,17 @@ describe('generateGridFx', () => {
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.intermediate,
+        ...presets.intermediate,
         firstClick: { row: 8, col: 8 },
       },
     })
 
     const grid = scope.getState($grid)
 
-    expect(grid).toHaveLength(GRID_PRESETS.intermediate.rows)
-    expect(grid[0]).toHaveLength(GRID_PRESETS.intermediate.cols)
+    expect(grid).toHaveLength(presets.intermediate.rows)
+    expect(grid[0]).toHaveLength(presets.intermediate.cols)
     expect(grid.flat().filter((cell) => cell.anomaly)).toHaveLength(
-      GRID_PRESETS.intermediate.anomalies
+      presets.intermediate.anomalies
     )
     grid.flat().forEach((cell) => {
       expect(Number.isInteger(cell.adjacentAnomalies)).toBe(true)
@@ -113,28 +121,28 @@ describe('generateGridFx', () => {
   test('updates $gridConfig when the generation preset changes', async () => {
     const scope = fork()
 
-    await allSettled(initFx, { scope, params: GRID_PRESETS.beginner })
+    await allSettled(initFx, { scope, params: presets.beginner })
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.expert,
+        ...presets.expert,
         firstClick: { row: 8, col: 15 },
       },
     })
 
-    expect(scope.getState($gridConfig)).toEqual(GRID_PRESETS.expert)
+    expect(scope.getState($gridConfig)).toEqual(presets.expert)
   })
 
   test('keeps the current $gridConfig when rows, cols and anomalies match', async () => {
     const scope = fork()
 
-    await allSettled(initFx, { scope, params: GRID_PRESETS.beginner })
+    await allSettled(initFx, { scope, params: presets.beginner })
     const config = scope.getState($gridConfig)
 
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.beginner,
+        ...presets.beginner,
         firstClick: { row: 4, col: 4 },
       },
     })
@@ -149,7 +157,7 @@ describe('generateGridFx', () => {
     await allSettled(generateGridFx, {
       scope,
       params: {
-        ...GRID_PRESETS.expert,
+        ...presets.expert,
         firstClick,
       },
     })

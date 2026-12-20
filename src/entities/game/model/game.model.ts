@@ -1,19 +1,19 @@
 import { createEvent, createStore, sample } from 'effector'
-import { revealArea } from '../helpers'
-import type {
-  GameStatus,
-  GridConfig,
-  GridGenerationOptions,
-  GridMatrix,
-  Position,
-} from '../types'
 import {
   $grid,
   $gridConfig,
   $gridGenerated,
   generateGridFx,
   initFx,
-} from './grid.model'
+  revealArea,
+} from '@entities/grid/@x/game'
+import type {
+  GridConfig,
+  GridGenerationOptions,
+  GridMatrix,
+  Position,
+} from '@entities/grid/@x/game'
+import type { GameStatus } from '../types'
 
 type GridRevealResult = {
   grid: GridMatrix

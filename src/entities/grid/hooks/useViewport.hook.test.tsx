@@ -4,13 +4,15 @@ import { Provider } from 'effector-react'
 import type { PropsWithChildren } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import { GRID_PRESETS, VIEWPORT_WHEEL_SENSITIVITY } from '../constants'
+import { VIEWPORT_WHEEL_SENSITIVITY } from '../constants'
 import {
   $viewport,
-  gridInteractionModeSelectedEvent,
+  interactionModeSelectedEvent,
 } from '../model'
 import type { ViewportConfig } from '../types'
 import { useViewport } from './useViewport.hook'
+
+const expertConfig: ViewportConfig = { rows: 16, cols: 30 }
 
 type ResizeObserverCallbackRef = {
   callback: ResizeObserverCallback | null
@@ -124,7 +126,7 @@ describe('useViewport', () => {
   }
 
   const setup = (
-    config: ViewportConfig = GRID_PRESETS.expert,
+    config: ViewportConfig = expertConfig,
     viewport = { width: 400, height: 300 }
   ) => {
     const scope = fork()
@@ -148,7 +150,7 @@ describe('useViewport', () => {
     mode: 'pan' | 'reveal' | 'flag'
   ): Promise<void> => {
     await act(async () => {
-      await allSettled(gridInteractionModeSelectedEvent, {
+      await allSettled(interactionModeSelectedEvent, {
         scope,
         params: mode,
       })
@@ -207,7 +209,7 @@ describe('useViewport', () => {
       <Provider value={scope}>{children}</Provider>
     )
     const { result } = renderHook(
-      () => useViewport(GRID_PRESETS.expert),
+      () => useViewport(expertConfig),
       { wrapper: Wrapper }
     )
 

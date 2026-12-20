@@ -1,16 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Grid } from '@entities'
-import { useGrid } from '@entities'
+import type { Game } from '@entities'
+import { useGame } from '@entities'
 import { GameModeControls } from './GameModeControls'
 
 vi.mock('@entities', () => ({
-  useGrid: vi.fn(),
+  useGame: vi.fn(),
 }))
 
-const mockedUseGrid = vi.mocked(useGrid)
+const mockedUseGame = vi.mocked(useGame)
 
-const createGrid = (overrides: Partial<Grid> = {}): Grid => ({
+const createGame = (overrides: Partial<Game> = {}): Game => ({
   view: { width: 400, height: 300 },
   scene: { width: 1342, height: 726 },
   limits: { minScale: 0.5, maxScale: 76 / 44, initialScale: 1 },
@@ -31,7 +31,7 @@ const createGrid = (overrides: Partial<Grid> = {}): Grid => ({
 
 describe('GameModeControls', () => {
   beforeEach(() => {
-    mockedUseGrid.mockReturnValue(createGrid())
+    mockedUseGame.mockReturnValue(createGame())
   })
 
   test('renders a native radio group', () => {
@@ -46,26 +46,26 @@ describe('GameModeControls', () => {
   })
 
   test('invokes interaction mode actions', () => {
-    const grid = createGrid()
-    mockedUseGrid.mockReturnValue(grid)
+    const game = createGame()
+    mockedUseGame.mockReturnValue(game)
     render(<GameModeControls />)
 
     fireEvent.click(screen.getByRole('radio', { name: 'Flag' }))
     fireEvent.click(screen.getByRole('radio', { name: 'Reveal' }))
 
-    expect(grid.setInteractionMode).toHaveBeenCalledWith('flag')
-    expect(grid.setInteractionMode).toHaveBeenCalledWith('reveal')
+    expect(game.setInteractionMode).toHaveBeenCalledWith('flag')
+    expect(game.setInteractionMode).toHaveBeenCalledWith('reveal')
   })
 
   test('disables reveal and flag while the overview scale is active', () => {
-    const grid = createGrid({
+    const game = createGame({
       mode: 'pan',
       isOverview: true,
       canInteractWithCells: false,
       isZoomEnabled: true,
       camera: { scale: 0.5, offset: { x: 0, y: 0 } },
     })
-    mockedUseGrid.mockReturnValue(grid)
+    mockedUseGame.mockReturnValue(game)
     render(<GameModeControls />)
 
     const panRadio = screen.getByRole('radio', { name: 'Pan' })
@@ -82,14 +82,14 @@ describe('GameModeControls', () => {
 
     fireEvent.click(revealRadio)
     fireEvent.click(flagRadio)
-    expect(grid.setInteractionMode).not.toHaveBeenCalled()
+    expect(game.setInteractionMode).not.toHaveBeenCalled()
   })
 
   test.each(['won', 'lost'] as const)(
     'disables reveal and flag with reduced opacity when the game is %s',
     (gameStatus) => {
-      const grid = createGrid({ gameStatus, mode: 'pan' })
-      mockedUseGrid.mockReturnValue(grid)
+      const game = createGame({ gameStatus, mode: 'pan' })
+      mockedUseGame.mockReturnValue(game)
       render(<GameModeControls />)
 
       const panRadio = screen.getByRole('radio', { name: 'Pan' })
@@ -105,12 +105,12 @@ describe('GameModeControls', () => {
 
       fireEvent.click(revealRadio)
       fireEvent.click(flagRadio)
-      expect(grid.setInteractionMode).not.toHaveBeenCalled()
+      expect(game.setInteractionMode).not.toHaveBeenCalled()
     }
   )
 
   test('highlights the active mode option with a subtle background and border', () => {
-    mockedUseGrid.mockReturnValue(createGrid({ mode: 'reveal' }))
+    mockedUseGame.mockReturnValue(createGame({ mode: 'reveal' }))
     render(<GameModeControls />)
 
     const panRadio = screen.getByRole('radio', { name: 'Pan' })

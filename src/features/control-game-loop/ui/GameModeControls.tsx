@@ -1,9 +1,9 @@
 import clsx from 'clsx'
-import { useGrid } from '@entities'
-import type { GridInteractionMode } from '@entities'
+import { useGame } from '@entities'
+import type { GameInteractionMode } from '@entities'
 
 const INTERACTION_MODES: Array<{
-  value: GridInteractionMode
+  value: GameInteractionMode
   label: string
 }> = [
   { value: 'pan', label: 'Pan' },
@@ -12,16 +12,16 @@ const INTERACTION_MODES: Array<{
 ]
 
 export const GameModeControls: FC = () => {
-  const grid = useGrid()
+  const game = useGame()
 
   return (
     <fieldset className="pointer-events-auto">
       <legend>Interaction mode</legend>
       {INTERACTION_MODES.map(({ value, label }) => {
-        const isActive = grid.mode === value
+        const isActive = game.mode === value
         const isDisabled =
           value !== 'pan' &&
-          (grid.isOverview || grid.gameStatus !== 'playing')
+          (game.isOverview || game.gameStatus !== 'playing')
 
         return (
           <label
@@ -40,7 +40,7 @@ export const GameModeControls: FC = () => {
               disabled={isDisabled}
               onChange={() => {
                 if (!isDisabled) {
-                  grid.setInteractionMode(value)
+                  game.setInteractionMode(value)
                 }
               }}
             />

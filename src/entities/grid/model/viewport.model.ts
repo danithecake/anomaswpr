@@ -13,13 +13,14 @@ import {
 } from '../helpers'
 import type {
   Camera,
-  GridInteractionMode,
   ViewportCellSizeLimits,
   ViewportConfig,
   ViewportLimits,
   Point,
   Size,
 } from '../types'
+
+export type ViewportMode = 'pan' | 'reveal' | 'flag'
 
 export type ViewportState = {
   config: ViewportConfig | null
@@ -28,7 +29,7 @@ export type ViewportState = {
   cellSizeLimits: ViewportCellSizeLimits
   limits: ViewportLimits
   camera: Camera
-  mode: GridInteractionMode
+  mode: ViewportMode
 }
 
 const DEFAULT_CELL_SIZE_LIMITS: ViewportCellSizeLimits = {
@@ -69,8 +70,7 @@ export const zoomRequestedEvent = createEvent<{
   anchor: Point
 }>()
 export const viewportResetRequestedEvent = createEvent<void>()
-export const gridInteractionModeSelectedEvent =
-  createEvent<GridInteractionMode>()
+export const interactionModeSelectedEvent = createEvent<ViewportMode>()
 
 export const $viewport = createStore<ViewportState>(createInitialState())
   .on(viewportSessionStartedEvent, () => createInitialState())
@@ -195,7 +195,7 @@ export const $viewport = createStore<ViewportState>(createInitialState())
 
     return { ...state, camera, mode }
   })
-  .on(gridInteractionModeSelectedEvent, (state, mode) => {
+  .on(interactionModeSelectedEvent, (state, mode) => {
     if (state.mode === mode) {
       return state
     }
@@ -211,4 +211,4 @@ export const $viewportCamera = $viewport.map((state) => state.camera)
 export const $viewportLimits = $viewport.map((state) => state.limits)
 export const $viewportView = $viewport.map((state) => state.view)
 export const $viewportScene = $viewport.map((state) => state.scene)
-export const $gridInteractionMode = $viewport.map((state) => state.mode)
+export const $viewportInteractionMode = $viewport.map((state) => state.mode)

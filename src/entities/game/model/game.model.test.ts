@@ -1,21 +1,22 @@
 import { allSettled, fork } from 'effector'
 import { describe, expect, test, vi } from 'vitest'
+import {
+  $grid,
+  $gridConfig,
+  $gridGenerated,
+  createEmptyGrid,
+  generateGrid,
+  generateGridFx,
+  initFx,
+} from '@entities/grid/@x/game'
+import type { GridMatrix, Position } from '@entities/grid/@x/game'
 import { GRID_PRESETS } from '../constants'
-import { createEmptyGrid, generateGrid } from '../helpers'
-import type { GridMatrix, Position } from '../types'
 import {
   $gameStatus,
   $pendingFirstClick,
   cellFlagRequestedEvent,
   cellRevealRequestedEvent,
 } from './game.model'
-import {
-  $grid,
-  $gridConfig,
-  $gridGenerated,
-  generateGridFx,
-  initFx,
-} from './grid.model'
 
 const createFixtureGrid = (
   rows: number,
@@ -455,5 +456,17 @@ describe('initFx', () => {
     expect(scope.getState($gridGenerated)).toBe(true)
     expect(scope.getState($grid)[4][4].state).toBe('opened')
     expect(scope.getState($grid)[4][4].anomaly).toBe(false)
+  })
+})
+
+describe('GRID_PRESETS', () => {
+  test('defines the FAQ difficulty presets', () => {
+    expect(GRID_PRESETS.beginner).toEqual({ rows: 9, cols: 9, anomalies: 10 })
+    expect(GRID_PRESETS.intermediate).toEqual({
+      rows: 16,
+      cols: 16,
+      anomalies: 40,
+    })
+    expect(GRID_PRESETS.expert).toEqual({ rows: 16, cols: 30, anomalies: 99 })
   })
 })

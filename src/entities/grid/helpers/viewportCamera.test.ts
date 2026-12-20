@@ -9,9 +9,12 @@ import {
   VIEWPORT_MIN_SCALE,
   VIEWPORT_SCENE_MARGIN,
   VIEWPORT_WHEEL_SENSITIVITY,
-  GRID_PRESETS,
 } from '../constants'
-import type { Camera, ViewportCellSizeLimits } from '../types'
+import type {
+  Camera,
+  GridPreset,
+  ViewportCellSizeLimits,
+} from '../types'
 import {
   clampViewportCamera,
   createInitialViewportCamera,
@@ -27,6 +30,12 @@ const expectClose = (actual: number, expected: number): void => {
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-6)
 }
 
+const expertPreset = {
+  rows: 16,
+  cols: 30,
+  anomalies: 99,
+} satisfies GridPreset
+
 const defaultCellLimits: ViewportCellSizeLimits = {
   minCellSize: VIEWPORT_CELL_VISIBLE_MIN,
   maxCellSize: VIEWPORT_CELL_VISIBLE_MAX,
@@ -39,18 +48,18 @@ const desktopCellLimits: ViewportCellSizeLimits = {
 
 describe('getViewportSceneSize', () => {
   test('includes frame gutter and float extent in scene dimensions', () => {
-    const scene = getViewportSceneSize(GRID_PRESETS.expert)
+    const scene = getViewportSceneSize(expertPreset)
 
     expect(VIEWPORT_CELL_OUTER_BASE).toBe(44)
     expect(VIEWPORT_GRID_FRAME_GUTTER).toBe(12)
     expect(VIEWPORT_SCENE_MARGIN).toBe(48)
     expect(scene.width).toBe(
-      GRID_PRESETS.expert.cols * VIEWPORT_CELL_OUTER_BASE +
+      expertPreset.cols * VIEWPORT_CELL_OUTER_BASE +
         VIEWPORT_GRID_FRAME_GUTTER +
         VIEWPORT_SCENE_MARGIN * 2
     )
     expect(scene.height).toBe(
-      GRID_PRESETS.expert.rows * VIEWPORT_CELL_OUTER_BASE +
+      expertPreset.rows * VIEWPORT_CELL_OUTER_BASE +
         VIEWPORT_GRID_FRAME_GUTTER +
         VIEWPORT_SCENE_MARGIN * 2
     )
@@ -122,7 +131,7 @@ describe('getViewportLimits', () => {
 describe('createInitialViewportCamera', () => {
   test('aligns overflowing width to the left edge and overflowing height to the top edge', () => {
     const viewport = { width: 400, height: 300 }
-    const scene = getViewportSceneSize(GRID_PRESETS.expert)
+    const scene = getViewportSceneSize(expertPreset)
     const camera = createInitialViewportCamera(viewport, scene)
 
     expect(camera.scale).toBe(1)
@@ -263,7 +272,7 @@ describe('zoomCameraAt', () => {
 
   test('clamps requested scale to limits and still preserves anchor', () => {
     const viewport = { width: 279, height: 571 }
-    const scene = getViewportSceneSize(GRID_PRESETS.expert)
+    const scene = getViewportSceneSize(expertPreset)
     const limits = getViewportLimits(defaultCellLimits)
     const camera = createInitialViewportCamera(viewport, scene, limits)
     const anchor = {
