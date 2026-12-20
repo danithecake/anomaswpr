@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useCallback } from 'react'
+import { MouseEventHandler, useCallback } from 'react'
 import type { GridCell, Position } from '../types'
 import cssModule from './Cell.module.css'
 
@@ -29,6 +29,10 @@ export const Cell: FC<CellProps> = ({ cell, onClick }) => {
     onClick?.(cell.position)
   }, [cell.position, onClick])
 
+  const handleMouseDown = useCallback<MouseEventHandler>((event) => {
+    event.preventDefault()
+  }, [])
+
   const isOpened = cell.state === 'opened'
   const isFlagged = cell.state === 'flagged'
   const isOpenedAnomaly = isOpened && cell.anomaly
@@ -48,6 +52,7 @@ export const Cell: FC<CellProps> = ({ cell, onClick }) => {
           isFlagged && cssModule.flagged
         )}
         onClick={handleClick}
+        onMouseDown={handleMouseDown}
         aria-label={getAriaLabel(cell)}
       >
         {showNumber && (

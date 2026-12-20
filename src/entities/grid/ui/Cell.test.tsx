@@ -29,6 +29,19 @@ describe('Cell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cell 1:2, closed' }))
   })
 
+  test('prevents browser focus on mouse down', () => {
+    render(<Cell cell={cell} />)
+
+    const button = screen.getByRole('button', { name: 'Cell 1:2, closed' })
+    const mouseDown = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    })
+    button.dispatchEvent(mouseDown)
+
+    expect(mouseDown.defaultPrevented).toBe(true)
+  })
+
   test('renders a closed cell with no visible content', () => {
     render(<Cell cell={cell} />)
 
