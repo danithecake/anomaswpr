@@ -27,8 +27,10 @@ does not perform an action until the player explicitly selects "Reveal" or
   layouts.
 - Text and borders use `#292524` on `#FAFAF9`. Minimum touch targets are
   `40×96px` / `96×40px`.
-- No state is communicated by color alone (current cells are empty; future
-  cell states must add glyphs).
+- No state is communicated by color alone: cell states are distinguished by
+  fill/background, the numbers on opened cells, and the cell's `aria-label`
+  (flagged and anomaly cells are intentionally rendered without glyphs —
+  see «Состояния интерактивных элементов»).
 - In viewport navigation, `scale < 1` is an overview scale: only panning is
   allowed, while reveal and flag actions are blocked until the player zooms
   back to `scale >= 1` and explicitly selects an action mode again.
