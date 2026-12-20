@@ -8,10 +8,10 @@ import {
 import { normalizeWheelDelta } from '../helpers'
 import {
   $panZoomState,
-  panZoomPanRequested,
-  panZoomSessionStarted,
-  panZoomViewportUpdated,
-  panZoomZoomRequested,
+  panZoomPanRequestedEvent,
+  panZoomSessionStartedEvent,
+  panZoomViewportUpdatedEvent,
+  panZoomZoomRequestedEvent,
 } from '../model'
 import type {
   PanZoomCellSizeLimits,
@@ -110,10 +110,10 @@ export const useViewport = (
 } => {
   const { rows, cols } = config
   const panZoomState = useUnit($panZoomState)
-  const panZoomPan = useUnit(panZoomPanRequested)
-  const panZoomZoom = useUnit(panZoomZoomRequested)
-  const startSession = useUnit(panZoomSessionStarted)
-  const updateViewport = useUnit(panZoomViewportUpdated)
+  const panZoomPan = useUnit(panZoomPanRequestedEvent)
+  const panZoomZoom = useUnit(panZoomZoomRequestedEvent)
+  const startSession = useUnit(panZoomSessionStartedEvent)
+  const updateViewport = useUnit(panZoomViewportUpdatedEvent)
 
   const [element, setElement] = useState<HTMLDivElement | null>(null)
   const [isPanning, setIsPanning] = useState(false)

@@ -3,8 +3,8 @@ import { useCallback } from 'react'
 import { PlayArea } from '@widgets'
 import {
   GRID_DEFAULT_DIFFICULTY,
-  cellFlagRequested,
-  cellRevealRequested,
+  cellFlagRequestedEvent,
+  cellRevealRequestedEvent,
   isGridDifficulty,
 } from '@entities'
 import type { Position } from '@entities'
@@ -16,8 +16,8 @@ export const GamePage: FC<object> = () => {
   const difficulty = isGridDifficulty(routeParams.difficulty)
     ? routeParams.difficulty
     : GRID_DEFAULT_DIFFICULTY
-  const requestCellReveal = useUnit(cellRevealRequested)
-  const requestCellFlag = useUnit(cellFlagRequested)
+  const requestCellReveal = useUnit(cellRevealRequestedEvent)
+  const requestCellFlag = useUnit(cellFlagRequestedEvent)
 
   const handleCellClick = useCallback(
     (position: Position) => {

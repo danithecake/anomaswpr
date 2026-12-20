@@ -19,12 +19,12 @@ import type {
 } from '../types'
 import {
   $panZoomState,
-  gridInteractionModeSelected,
-  panZoomPanRequested,
-  panZoomResetRequested,
-  panZoomSessionStarted,
-  panZoomViewportUpdated,
-  panZoomZoomRequested,
+  gridInteractionModeSelectedEvent,
+  panZoomPanRequestedEvent,
+  panZoomResetRequestedEvent,
+  panZoomSessionStartedEvent,
+  panZoomViewportUpdatedEvent,
+  panZoomZoomRequestedEvent,
 } from './panzoom.model'
 
 const expert = GRID_PRESETS.expert
@@ -46,7 +46,7 @@ const initialize = async (
   viewport: Size = { width: 400, height: 300 },
   cellSizeLimits: PanZoomCellSizeLimits = defaultCellLimits
 ): Promise<void> => {
-  await allSettled(panZoomViewportUpdated, {
+  await allSettled(panZoomViewportUpdatedEvent, {
     scope,
     params: { viewport, config, cellSizeLimits },
   })
@@ -56,7 +56,7 @@ describe('panzoom model viewport initialization', () => {
   test('ignores zero viewport and initializes on first positive measurement', async () => {
     const scope = fork()
 
-    await allSettled(panZoomViewportUpdated, {
+    await allSettled(panZoomViewportUpdatedEvent, {
       scope,
       params: {
         viewport: { width: 0, height: 0 },
@@ -146,7 +146,7 @@ describe('panzoom model viewport initialization', () => {
       initialScale: 1,
     })
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 0.5, anchor: { x: 550, y: 400 } },
     })
@@ -171,7 +171,7 @@ describe('panzoom model viewport initialization', () => {
       initialScale: 1,
     })
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 2, anchor: { x: 200, y: 150 } },
     })
@@ -184,11 +184,11 @@ describe('panzoom model viewport initialization', () => {
 
     await initialize(scope, expert)
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'pan',
     })
-    await allSettled(panZoomSessionStarted, { scope })
+    await allSettled(panZoomSessionStartedEvent, { scope })
 
     const state = scope.getState($panZoomState)
 
@@ -208,7 +208,7 @@ describe('panzoom model interaction mode', () => {
     const initial = scope.getState($panZoomState)
     const overviewScale = initial.limits.minScale
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: {
         scale: overviewScale,
@@ -221,19 +221,19 @@ describe('panzoom model interaction mode', () => {
     expect(overview.camera.scale).toBeLessThan(1)
     expect(overview.mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
     expect(scope.getState($panZoomState).mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'flag',
     })
     expect(scope.getState($panZoomState).mode).toBe('pan')
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: {
         scale: 1,
@@ -244,7 +244,7 @@ describe('panzoom model interaction mode', () => {
     expect(scope.getState($panZoomState).camera.scale).toBeCloseTo(1, 10)
     expect(scope.getState($panZoomState).mode).toBe('pan')
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
@@ -255,15 +255,15 @@ describe('panzoom model interaction mode', () => {
     const scope = fork()
 
     await initialize(scope, expert)
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'flag',
     })
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: PANZOOM_MAX_SCALE, anchor: { x: 200, y: 150 } },
     })
-    await allSettled(panZoomResetRequested, { scope })
+    await allSettled(panZoomResetRequestedEvent, { scope })
 
     const state = scope.getState($panZoomState)
     const scene = getPanZoomSceneSize(expert)
@@ -282,11 +282,11 @@ describe('panzoom model interaction mode', () => {
     const scope = fork()
 
     await initialize(scope, expert, { width: 400, height: 300 })
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
-    await allSettled(panZoomPanRequested, {
+    await allSettled(panZoomPanRequestedEvent, {
       scope,
       params: { x: 30, y: -20 },
     })
@@ -319,22 +319,22 @@ describe('panzoom model camera operations', () => {
     await initialize(scope, expert)
     const initial = scope.getState($panZoomState).camera
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'reveal',
     })
-    await allSettled(panZoomPanRequested, {
+    await allSettled(panZoomPanRequestedEvent, {
       scope,
       params: { x: -30, y: -20 },
     })
 
     expect(scope.getState($panZoomState).camera).toEqual(initial)
 
-    await allSettled(gridInteractionModeSelected, {
+    await allSettled(gridInteractionModeSelectedEvent, {
       scope,
       params: 'pan',
     })
-    await allSettled(panZoomPanRequested, {
+    await allSettled(panZoomPanRequestedEvent, {
       scope,
       params: { x: -30, y: -20 },
     })
@@ -351,20 +351,20 @@ describe('panzoom model camera operations', () => {
     await initialize(scope, expert)
     const initial = scope.getState($panZoomState)
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 1, anchor: { x: 200, y: 150 } },
     })
 
     expect(scope.getState($panZoomState)).toBe(initial)
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 100, anchor: { x: 200, y: 150 } },
     })
     const zoomed = scope.getState($panZoomState)
 
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 100, anchor: { x: 200, y: 150 } },
     })
@@ -379,7 +379,7 @@ describe('panzoom model camera operations', () => {
     const nextViewport = { width: 500, height: 350 }
 
     await initialize(scope, expert, prevViewport)
-    await allSettled(panZoomZoomRequested, {
+    await allSettled(panZoomZoomRequestedEvent, {
       scope,
       params: { scale: 1.4, anchor: { x: 200, y: 150 } },
     })
@@ -393,7 +393,7 @@ describe('panzoom model camera operations', () => {
         prevState.camera.scale,
     }
 
-    await allSettled(panZoomViewportUpdated, {
+    await allSettled(panZoomViewportUpdatedEvent, {
       scope,
       params: {
         viewport: nextViewport,

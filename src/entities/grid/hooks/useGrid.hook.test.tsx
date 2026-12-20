@@ -15,8 +15,8 @@ import {
   $grid,
   $gridGenerated,
   $panZoomState,
-  cellRevealRequested,
-  panZoomViewportUpdated,
+  cellRevealRequestedEvent,
+  panZoomViewportUpdatedEvent,
 } from '../model'
 import type { GridMatrix, Position } from '../types'
 import { useGrid } from './useGrid.hook'
@@ -42,7 +42,7 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdated, {
+    await allSettled(panZoomViewportUpdatedEvent, {
       scope,
       params: {
         viewport: { width: 400, height: 300 },
@@ -97,7 +97,7 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdated, {
+    await allSettled(panZoomViewportUpdatedEvent, {
       scope,
       params: {
         viewport: { width: 400, height: 300 },
@@ -130,7 +130,7 @@ describe('useGrid', () => {
     const scope = fork()
     const wrapper = createWrapper(scope)
 
-    await allSettled(panZoomViewportUpdated, {
+    await allSettled(panZoomViewportUpdatedEvent, {
       scope,
       params: {
         viewport: { width: 1280, height: 800 },
@@ -184,7 +184,7 @@ describe('useGrid', () => {
     expect(result.current.gameStatus).toBe('playing')
 
     await act(async () => {
-      await allSettled(cellRevealRequested, { scope, params: anomaly })
+      await allSettled(cellRevealRequestedEvent, { scope, params: anomaly })
     })
 
     expect(result.current.gameStatus).toBe('lost')

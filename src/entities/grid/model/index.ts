@@ -2,8 +2,8 @@ export { $grid, $gridGenerated, initFx as initGridFx, generateGridFx } from './g
 export {
   $gameStatus,
   $pendingFirstClick,
-  cellRevealRequested,
-  cellFlagRequested,
+  cellRevealRequestedEvent,
+  cellFlagRequestedEvent,
 } from './game.model'
 export {
   $panZoomState,
@@ -12,11 +12,11 @@ export {
   $panZoomViewport,
   $panZoomScene,
   $gridInteractionMode,
-  panZoomSessionStarted,
-  panZoomViewportUpdated,
-  panZoomPanRequested,
-  panZoomZoomRequested,
-  panZoomResetRequested,
-  gridInteractionModeSelected,
+  panZoomSessionStartedEvent,
+  panZoomViewportUpdatedEvent,
+  panZoomPanRequestedEvent,
+  panZoomZoomRequestedEvent,
+  panZoomResetRequestedEvent,
+  gridInteractionModeSelectedEvent,
 } from './panzoom.model'
 export type { PanZoomState } from './panzoom.model'

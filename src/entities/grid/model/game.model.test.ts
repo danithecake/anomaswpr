@@ -6,8 +6,8 @@ import type { GridMatrix, Position } from '../types'
 import {
   $gameStatus,
   $pendingFirstClick,
-  cellFlagRequested,
-  cellRevealRequested,
+  cellFlagRequestedEvent,
+  cellRevealRequestedEvent,
 } from './game.model'
 import {
   $grid,
@@ -77,7 +77,7 @@ const seedRandom = (seed: number) => {
   }
 }
 
-describe('cellRevealRequested', () => {
+describe('cellRevealRequestedEvent', () => {
   test('opens a closed numbered cell without changing other cells', async () => {
     const grid = createFixtureGrid(2, 2, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
@@ -85,7 +85,7 @@ describe('cellRevealRequested', () => {
     const cell = grid[cellToOpen.row][cellToOpen.col]
     cell.adjacentAnomalies = 1
 
-    await allSettled(cellRevealRequested, { scope, params: cellToOpen })
+    await allSettled(cellRevealRequestedEvent, { scope, params: cellToOpen })
 
     const nextGrid = scope.getState($grid)
 
@@ -102,7 +102,7 @@ describe('cellRevealRequested', () => {
     grid[0][0].state = 'opened'
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -116,7 +116,7 @@ describe('cellRevealRequested', () => {
     grid[0][0].state = 'flagged'
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -130,14 +130,14 @@ describe('cellRevealRequested', () => {
     const grid = createFixtureGrid(3, 3, [{ row: 2, col: 2 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
     const wonGrid = scope.getState($grid)
     expect(scope.getState($gameStatus)).toBe('won')
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 2, col: 2 },
     })
@@ -160,7 +160,7 @@ describe('cellRevealRequested', () => {
     })
     const firstClick: Position = { row: 0, col: 0 }
 
-    await allSettled(cellRevealRequested, { scope, params: firstClick })
+    await allSettled(cellRevealRequestedEvent, { scope, params: firstClick })
 
     expect(generate).toHaveBeenCalledTimes(1)
     expect(generate).toHaveBeenCalledWith({
@@ -188,11 +188,11 @@ describe('cellRevealRequested', () => {
     })
 
     await Promise.all([
-      allSettled(cellRevealRequested, {
+      allSettled(cellRevealRequestedEvent, {
         scope,
         params: { row: 0, col: 0 },
       }),
-      allSettled(cellRevealRequested, {
+      allSettled(cellRevealRequestedEvent, {
         scope,
         params: { row: 0, col: 1 },
       }),
@@ -215,11 +215,11 @@ describe('cellRevealRequested', () => {
       handlers: [[generateGridFx, generate]],
     })
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 1 },
     })
@@ -233,7 +233,7 @@ describe('cellRevealRequested', () => {
     const scope = createScope(grid)
     const anomalyPosition: Position = { row: 1, col: 1 }
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: anomalyPosition,
     })
@@ -249,17 +249,17 @@ describe('cellRevealRequested', () => {
     const grid = createFixtureGrid(2, 2, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 1, col: 1 },
     })
     const lostGrid = scope.getState($grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
-    await allSettled(cellFlagRequested, {
+    await allSettled(cellFlagRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -272,7 +272,7 @@ describe('cellRevealRequested', () => {
     const grid = createFixtureGrid(4, 4, [{ row: 3, col: 3 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -295,7 +295,7 @@ describe('cellRevealRequested', () => {
     const grid = createFixtureGrid(3, 3, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 2, col: 2 },
     })
@@ -312,7 +312,7 @@ describe('cellRevealRequested', () => {
     const grid = createFixtureGrid(3, 3, [{ row: 2, col: 2 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -321,20 +321,20 @@ describe('cellRevealRequested', () => {
   })
 })
 
-describe('cellFlagRequested', () => {
+describe('cellFlagRequestedEvent', () => {
   test('toggles a closed cell between closed and flagged', async () => {
     const grid = createFixtureGrid(2, 2, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
     const position: Position = { row: 0, col: 0 }
 
-    await allSettled(cellFlagRequested, { scope, params: position })
+    await allSettled(cellFlagRequestedEvent, { scope, params: position })
 
     const flaggedGrid = scope.getState($grid)
     expect(flaggedGrid[0][0].state).toBe('flagged')
     expect(flaggedGrid[1][1].state).toBe('closed')
     expect(flaggedGrid).not.toBe(grid)
 
-    await allSettled(cellFlagRequested, { scope, params: position })
+    await allSettled(cellFlagRequestedEvent, { scope, params: position })
 
     expect(scope.getState($grid)[0][0].state).toBe('closed')
     expect(scope.getState($gameStatus)).toBe('playing')
@@ -345,7 +345,7 @@ describe('cellFlagRequested', () => {
     grid[0][0].state = 'opened'
     const scope = createScope(grid)
 
-    await allSettled(cellFlagRequested, {
+    await allSettled(cellFlagRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -358,13 +358,13 @@ describe('cellFlagRequested', () => {
     const grid = createFixtureGrid(2, 2, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 1, col: 1 },
     })
     const lostGrid = scope.getState($grid)
 
-    await allSettled(cellFlagRequested, {
+    await allSettled(cellFlagRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -377,11 +377,11 @@ describe('cellFlagRequested', () => {
     const grid = createFixtureGrid(3, 3, [])
     const scope = createScope(grid)
 
-    await allSettled(cellFlagRequested, {
+    await allSettled(cellFlagRequestedEvent, {
       scope,
       params: { row: 1, col: 1 },
     })
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 0, col: 0 },
     })
@@ -420,7 +420,7 @@ describe('initFx', () => {
     const grid = createFixtureGrid(2, 2, [{ row: 1, col: 1 }])
     const scope = createScope(grid)
 
-    await allSettled(cellRevealRequested, {
+    await allSettled(cellRevealRequestedEvent, {
       scope,
       params: { row: 1, col: 1 },
     })
@@ -450,7 +450,7 @@ describe('initFx', () => {
     })
     const firstClick: Position = { row: 4, col: 4 }
 
-    await allSettled(cellRevealRequested, { scope, params: firstClick })
+    await allSettled(cellRevealRequestedEvent, { scope, params: firstClick })
 
     expect(scope.getState($gridGenerated)).toBe(true)
     expect(scope.getState($grid)[4][4].state).toBe('opened')

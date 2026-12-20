@@ -4,8 +4,8 @@ export { Grid } from './ui'
 export { generateGrid, revealArea } from './helpers'
 export {
   $gameStatus,
-  cellFlagRequested,
-  cellRevealRequested,
+  cellFlagRequestedEvent,
+  cellRevealRequestedEvent,
   generateGridFx,
 } from './model'
 export {

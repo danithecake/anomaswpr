@@ -7,7 +7,7 @@ import type { Mock } from 'vitest'
 import { GRID_PRESETS, PANZOOM_WHEEL_SENSITIVITY } from '../constants'
 import {
   $panZoomState,
-  gridInteractionModeSelected,
+  gridInteractionModeSelectedEvent,
 } from '../model'
 import type { PanZoomConfig } from '../types'
 import { useViewport } from './useViewport.hook'
@@ -148,7 +148,7 @@ describe('useViewport', () => {
     mode: 'pan' | 'reveal' | 'flag'
   ): Promise<void> => {
     await act(async () => {
-      await allSettled(gridInteractionModeSelected, {
+      await allSettled(gridInteractionModeSelectedEvent, {
         scope,
         params: mode,
       })

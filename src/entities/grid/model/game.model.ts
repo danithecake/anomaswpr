@@ -25,21 +25,21 @@ type FirstRevealRequestedPayload = {
   config: GridConfig
 }
 
-export const cellRevealRequested = createEvent<Position>()
-export const cellFlagRequested = createEvent<Position>()
+export const cellRevealRequestedEvent = createEvent<Position>()
+export const cellFlagRequestedEvent = createEvent<Position>()
 
-const cellRevealed = createEvent<GridRevealResult>()
-const firstRevealRequested = createEvent<FirstRevealRequestedPayload>()
+const cellRevealedEvent = createEvent<GridRevealResult>()
+const firstRevealRequestedEvent = createEvent<FirstRevealRequestedPayload>()
 
 export const $gameStatus = createStore<GameStatus>('playing')
   .on(initFx, () => 'playing')
-  .on(cellRevealed, (_, { status }) => status)
+  .on(cellRevealedEvent, (_, { status }) => status)
 
 export const $pendingFirstClick = createStore<Position | null>(null)
   .on(initFx, () => null)
-  .on(firstRevealRequested, (_, { position }) => position)
+  .on(firstRevealRequestedEvent, (_, { position }) => position)
   .on(generateGridFx.fail, () => null)
-  .on(cellRevealed, () => null)
+  .on(cellRevealedEvent, () => null)
 
 const getCellKey = ({ row, col }: Position): string => `${row}:${col}`
 
@@ -121,7 +121,7 @@ const toggleFlag = (grid: GridMatrix, position: Position): GridMatrix =>
   )
 
 sample({
-  clock: cellRevealRequested,
+  clock: cellRevealRequestedEvent,
   source: {
     grid: $grid,
     status: $gameStatus,
@@ -137,11 +137,11 @@ sample({
     return cell !== undefined && cell.state === 'closed'
   },
   fn: ({ grid }, position) => revealPosition(grid, position),
-  target: cellRevealed,
+  target: cellRevealedEvent,
 })
 
 sample({
-  clock: cellRevealRequested,
+  clock: cellRevealRequestedEvent,
   source: {
     config: $gridConfig,
     generated: $gridGenerated,
@@ -154,11 +154,11 @@ sample({
     position,
     config,
   }),
-  target: firstRevealRequested,
+  target: firstRevealRequestedEvent,
 })
 
 sample({
-  clock: firstRevealRequested,
+  clock: firstRevealRequestedEvent,
   fn: ({ config, position }): GridGenerationOptions => ({
     ...config,
     firstClick: position,
@@ -175,11 +175,11 @@ sample({
   filter: ({ pending, status }) => pending !== null && status === 'playing',
   fn: ({ pending }, { result }) =>
     revealPosition(result, pending as Position),
-  target: cellRevealed,
+  target: cellRevealedEvent,
 })
 
 sample({
-  clock: cellFlagRequested,
+  clock: cellFlagRequestedEvent,
   source: {
     grid: $grid,
     status: $gameStatus,
@@ -200,4 +200,4 @@ sample({
   target: $grid,
 })
 
-$grid.on(cellRevealed, (_, { grid }) => grid)
+$grid.on(cellRevealedEvent, (_, { grid }) => grid)

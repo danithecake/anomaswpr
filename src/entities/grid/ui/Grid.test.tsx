@@ -13,9 +13,9 @@ import { GRID_PRESETS } from '../constants'
 import { createEmptyGrid } from '../helpers'
 import {
   $grid,
-  gridInteractionModeSelected,
+  gridInteractionModeSelectedEvent,
   initGridFx,
-  panZoomZoomRequested,
+  panZoomZoomRequestedEvent,
 } from '../model'
 import type { GridDifficulty } from '../types'
 import { Grid } from './Grid'
@@ -183,7 +183,7 @@ describe('Grid panzoom rendering and interaction', () => {
     mode: 'pan' | 'reveal' | 'flag'
   ): Promise<void> => {
     await act(async () => {
-      await allSettled(gridInteractionModeSelected, {
+      await allSettled(gridInteractionModeSelectedEvent, {
         scope,
         params: mode,
       })
@@ -225,7 +225,7 @@ describe('Grid panzoom rendering and interaction', () => {
     expect(viewport?.className).toContain(cssModule.viewportPan)
 
     act(() => {
-      void allSettled(panZoomZoomRequested, {
+      void allSettled(panZoomZoomRequestedEvent, {
         scope,
         params: { scale: 1.25, anchor: { x: 200, y: 150 } },
       })
@@ -264,7 +264,7 @@ describe('Grid panzoom rendering and interaction', () => {
 
     await selectMode(scope, 'reveal')
     await act(async () => {
-      await allSettled(panZoomZoomRequested, {
+      await allSettled(panZoomZoomRequestedEvent, {
         scope,
         params: { scale: 0.5, anchor: { x: 200, y: 150 } },
       })

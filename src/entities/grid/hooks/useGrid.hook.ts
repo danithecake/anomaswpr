@@ -4,10 +4,10 @@ import { PANZOOM_ZOOM_STEP } from '../constants'
 import {
   $gameStatus,
   $panZoomState,
-  gridInteractionModeSelected,
-  panZoomPanRequested,
-  panZoomResetRequested,
-  panZoomZoomRequested,
+  gridInteractionModeSelectedEvent,
+  panZoomPanRequestedEvent,
+  panZoomResetRequestedEvent,
+  panZoomZoomRequestedEvent,
 } from '../model'
 import type {
   Camera,
@@ -39,10 +39,10 @@ export type GridPanZoom = {
 export const useGrid = (): GridPanZoom => {
   const state = useUnit($panZoomState)
   const gameStatus = useUnit($gameStatus)
-  const pan = useUnit(panZoomPanRequested)
-  const zoomAtRequested = useUnit(panZoomZoomRequested)
-  const reset = useUnit(panZoomResetRequested)
-  const selectInteractionMode = useUnit(gridInteractionModeSelected)
+  const pan = useUnit(panZoomPanRequestedEvent)
+  const zoomAtRequested = useUnit(panZoomZoomRequestedEvent)
+  const reset = useUnit(panZoomResetRequestedEvent)
+  const selectInteractionMode = useUnit(gridInteractionModeSelectedEvent)
 
   const zoomAt = useCallback(
     (scale: number, anchor: Point) => {
